@@ -1,0 +1,7 @@
+.venv/
+*.typ
+!_extensions/**/*.typ
+data/*.nc
+.quarto/
+__pycache__/
+.ipynb_checkpoints/
