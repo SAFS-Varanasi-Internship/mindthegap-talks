@@ -7,9 +7,9 @@ Rolling session state. Lean on purpose: details live in each event's
 
 - Branch `ams-poster-plan`: added `AGENTS.md`, `CLAUDE.md`, this handoff and
   `2027-ams-poster/NOTES.md`. No PR yet.
-- **AMS poster (Jan 13, 2027): skeleton rendered** in design A (Nowak-style),
-  `2027-ams-poster/poster/poster.pdf`. Text is drafted from the ledger; the figures are
-  gray placeholders. `2027-ams-poster/NOTES.md` has the brief, the ledger, the
+- **AMS poster (Jan 13, 2027): sketch rendered** in design A (Nowak-style),
+  `2027-ams-poster/poster/poster.pdf`, with low-res stand-in figures from the summer
+  talk (red TEMP tags). Questions for the interns: `2027-ams-poster/asks-troy-kaira.md`. `2027-ams-poster/NOTES.md` has the brief, the ledger, the
   figure plan, the design decisions and the open questions. Build: `cd 2027-ams-poster/poster && make venv && make`.
 - eScience talk (Jan 21): abstract only. Reuse the poster's figures.
 
@@ -24,6 +24,8 @@ Rolling session state. Lean on purpose: details live in each event's
   #25, not run) goes under Next steps.
 - The work uses the **PACE Icechunk** store (Eli confirmed).
 - Eli stands at the poster.
+- The summer talk (`2026-Summer/`) is the poster's content. The title is the abstract's, verbatim.
+  Kaira's split and training-data results are in; DINCAE and the multivariate U-Net are out.
 - Design A, from Eli's notes `eeholmes/executive-planner` `notes/talks/design-patterns.md`
   (the local checkout was behind; read it with `git show origin/main:…`).
 - The pipeline figure follows the mindthegap README mermaid, with a "why it's hard" note per

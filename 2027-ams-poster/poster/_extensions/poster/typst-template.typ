@@ -22,6 +22,9 @@
 // [text]{.note}: gray "how to read this" line.
 #let note(body) = text(fill: poster-muted, size: 0.78em, body)
 
+// [TEMP · talk p. 10]{.temp}: marks a stand-in figure that must be replaced before printing.
+#let temp(body) = text(fill: poster-red, size: 0.62em, weight: "bold", body)
+
 // ---- blocks --------------------------------------------------------------
 
 // ::: {.section kicker="HOW IT WORKS" title="Claim heading"}
@@ -171,7 +174,8 @@
   set list(indent: 0.2em, marker: text(fill: poster-accent, sym.triangle.filled.r))
   show heading: set text(fill: poster-primary)
   show figure.caption: set text(size: 0.85em, weight: "bold", fill: poster-primary)
-  show figure: set block(below: 0.4in)
+  show figure: set block(below: 0.15in)
+  set figure(numbering: none, gap: 0.2in)
   show link: set text(fill: poster-accent)
 
   let affil-number(id) = {
@@ -201,14 +205,14 @@
       align: (left + horizon, left + horizon, center + horizon),
       [
         #if kicker != none { block(below: 0.25in, text(size: 0.8em, weight: "bold", tracking: 0.08em, fill: rgb("#8fb8ff"), upper(kicker))) }
-        #block(above: 0in, below: 0.15in, text(size: 2.6em, weight: "bold", title))
+        #block(above: 0in, below: 0.15in, text(size: 1.95em, weight: "bold", title))
         #if subtitle != none { block(below: 0.2in, text(size: 1.05em, subtitle)) }
         #text(size: 0.95em, author-line)
         #h(0.3em) #text(size: 0.6em, fill: rgb("#c9d6ea"), affil-line)
       ],
       if stats.len() > 0 {
         grid(
-          columns: (auto, 7.5in),
+          columns: (auto, 5.8in),
           column-gutter: 0.35in,
           row-gutter: 0.22in,
           align: (right + horizon, left + horizon),

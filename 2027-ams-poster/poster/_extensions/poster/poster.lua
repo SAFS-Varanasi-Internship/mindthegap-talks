@@ -56,7 +56,7 @@ end
 
 -- [phrase]{.hl} and [reading note]{.note} inside text.
 local function Span(span)
-  for _, cls in ipairs({ "hl", "note" }) do
+  for _, cls in ipairs({ "hl", "note", "temp" }) do
     if span.classes:includes(cls) then
       local out = pandoc.Inlines({ pandoc.RawInline("typst", "#" .. cls .. "[") })
       out:extend(span.content)

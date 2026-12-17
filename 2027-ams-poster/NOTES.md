@@ -1,7 +1,7 @@
 # AMS 2027 poster: plan and notes
 
-Status (2026-12-17): **skeleton rendered**, `poster/poster.pdf` (one page, 68 × 42 in).
-Text drafted from the ledger; figures F1, F2, F4–F6 and F8 are gray placeholders. Build with
+Status (2026-12-17): **sketch rendered with stand-in figures**, `poster/poster.pdf` (one page, 68 × 42 in).
+Text drafted from the ledger. Stand-in figures cut from the summer talk PDF live in `poster/figures/temp/` and are marked by a red TEMP tag on the poster; F6 is still a gray placeholder. Build with
 `cd poster && make venv && make` (`make poster` renders only).
 
 Decisions (Eli, 2026-12-17):
@@ -15,6 +15,10 @@ Decisions (Eli, 2026-12-17):
 - Pipeline figure (F3) = the mindthegap README mermaid flow, redrawn as native Typst stages with
   a "why this step is hard" note beside each. Eli: it shows why the pipeline pieces are hard.
   **Stage 7, Evaluate, is drawn dashed / "in progress"**: Eli said the bottom of the README flow (evaluation) is not done.
+- **Title = the abstract title, verbatim** (Eli: "don't change that"). The one-line subtitle
+  under it carries the take-home message instead, so the title-candidates list below is obsolete.
+- **Include Kaira's split comparison and training-data results** (talk pp. 14–15; Eli: "important").
+  They have their own column (Training design). **Leave out DINCAE and the multivariate U-Net.**
 - Framing: **workflow first, evaluation brief.** Most of the area goes to the pipeline, the lessons and deployment. The persistence comparison gets one compact block with its caveats.
 
 ## 1. Brief
@@ -91,6 +95,12 @@ MAE values are held-out synthetic-cloud MAE in log Chl-a unless stated.
 
 ## 4. Story: main message and block plan
 
+> **Current layout (sketch, 2026-12-17):** four columns of widths 14 : 22 : 15 : 15, then a bottom band.
+> Col 1: Why it matters; global strips (F1/F8, talk pp. 3, 13); How it learns (cloud masks, p. 39;
+> four-panel day, p. 40). Col 2: pipeline stages + deploy snippet. Col 3: Lesson 1 temporal leak
+> (p. 10), Lesson 2 tiling (p. 37), Scale F6 (placeholder). Col 4: Training design (split
+> schemes + errors, p. 14; training years, p. 15). Body text 28 pt.
+>
 > The block table below is the pre-design plan. The skeleton in `poster/poster.qmd` follows
 > design A: three columns of widths 15 : 25 : 26, plus a bottom band. Left: Why it matters, F1,
 > How it learns + F2. Middle: pipeline stages 1–7 + result box + a 4-line deploy snippet (real
@@ -98,7 +108,7 @@ MAE values are held-out synthetic-cloud MAE in log Chl-a unless stated.
 > Right: Lesson 1 (F5), Lesson 2 (F4), Scale (F6) | Toward global (F8). Bottom band: Not solved yet
 > (the brief comparison with persistence) · Next · Code & refs. Headline numbers: ~1% (ledger 1), 10× (4), 21→4% (5).
 
-**Title candidates** (each states a finding):
+**Title candidates** (obsolete: the abstract title is used verbatim):
 
 1. *Training an ocean-color gap-filling U-Net directly from cloud-hosted data: scalable to the globe, and honest about where it helps*
 2. *A self-supervised U-Net fills ocean-color gaps from cloud-hosted data; its value is in large gaps that persistence cannot reach*
