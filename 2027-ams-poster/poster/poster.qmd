@@ -32,10 +32,10 @@ fig-cap-location: top
 format: poster-typst
 ---
 <!--
-SKETCH v5 (2026-12-17). Five columns: (1) context + the before/after
+SKETCH v6 (2026-12-17). Five columns: (1) context + the before/after
 centerpiece + references; (2) how the autoencoder learns, self-supervised
-training, training data; (3) the pipeline + not solved / next;
-(4)-(5) lessons, each tagged with the color and number of the pipeline stage
+training; (3) the pipeline + stage 1; (4) stage 2; (5) stages 3-5, not
+solved, next. Lessons are each tagged with the color and number of the pipeline stage
 whose problem it solves. Figures tagged TEMP are low-res stand-ins from the
 2026 summer talk. Every number must have a ledger row in ../NOTES.md.
 -->
@@ -96,12 +96,6 @@ We hide pixels the satellite *did* observe, so its own data is the answer key; n
 - **Prediction.** The synthetic clouds are removed and the model predicts every pixel, including real clouds and swaths.
 :::
 
-::: {.section stage="2" kicker="Training data" title="How much [training data]{.hl}?"}
-![The same 365 training days, drawn from 1, 3, 5 or 7 years: [one year is not enough]{.hl}.](figures/temp/p15_training_years.png){width="100%"}
-
-[15-day rolling error on 2021–22. TEMP · talk p. 15 · Kaira; reading of the plot to confirm]{.temp}
-:::
-
 :::
 
 ::: {.col}
@@ -135,29 +129,7 @@ Apply the model back to the record it learned from.
 ::: {.stage num="7" title="Evaluate" tools="persistence · climatology · review" status="todo"}
 Synthetic-cloud scores are in hand; baselines and review are not done.
 :::
-
 :::
-
-::: {.status color="red" title="Not solved yet"}
-- **Coast:** the model smooths sharp coastal blooms; persistence (yesterday's value) does better there.
-- **Daily data:** roughly tied with persistence overall; ahead in open water and on 3-day composites.
-- **Large gaps:** broad structure is the hard part.
-:::
-
-
-```{=typst}
-#v(0.35in)
-```
-
-::: {.status color="blue" title="Next"}
-- **Multiscale loss** to reward broad structure.
-- **Climatology baseline** inside large gaps.
-- **PACE orbital-swath flag** to separate swaths from clouds.
-:::
-
-:::
-
-::: {.col}
 
 ::: {.section stage="1" kicker="Data access" title="A [cloud-optimized]{.hl} datacube"}
 ![](figures/fig_datacube.png){width="100%"}
@@ -166,21 +138,17 @@ Synthetic-cloud scores are in hand; baselines and review are not done.
 - Chunks need to be **reasonable, not optimal**: **one day per chunk** matters, and chunks should cover **regional tiles, not the global lat/lon grid**.
 :::
 
-::: {.section stage="2" kicker="Synthetic clouds" title="Fake clouds must [move like real clouds]{.hl}"}
-**Data leakage:** information about the answer reaches the model through its inputs, so the test score looks better than real-world skill.
-
-![Clouds drawn fresh each day hide pixels that were visible yesterday (orange outline); [clouds that persist and drift]{.hl} do not.](figures/fig_synthetic_clouds.png){width="100%"}
-
-[The package's cloud generator (40% coverage) on a blank grid; schematic.]{.note}
-
-![Neighbor days cut error 21% with independent clouds, [only 4% once clouds persist]{.hl}.](figures/temp/p10_temporal_leak.png){width="55%"}
-
-[Clouds drawn fresh each day left a hidden pixel visible the next day, and the model copied it. PACE, Arabian Sea; one seed.]{.note} [TEMP · talk p. 10]{.temp}
-:::
-
 :::
 
 ::: {.col}
+
+::: {.section stage="2" kicker="Synthetic clouds" title="Fake clouds must [move like real clouds]{.hl}"}
+**Data leakage:** information about the answer reaches the model through its inputs, so the test score looks better than real-world skill.
+
+Leakage appears when the **previous and next day** are used as predictors, in addition to the current day. Those days matter: they help fill **swath gaps, which move greatly from day to day**.
+
+![Clouds drawn randomly each day mean pixels hidden today were likely seen yesterday, and yesterday has a lot of information about today. [If clouds move slowly]{.hl}, most pixels hidden today were also hidden yesterday.](figures/fig_synthetic_clouds.png){width="100%"}
+:::
 
 ::: {.section stage="2" kicker="Data splitting" title="Which [train / validation / test split]{.hl}?"}
 ![](figures/temp/p14_split_schemes.png){width="68%"}
@@ -189,6 +157,16 @@ Synthetic-cloud scores are in hand; baselines and review are not done.
 
 [TEMP · talk p. 14 · Kaira; dataset and region to confirm]{.temp}
 :::
+
+::: {.section stage="2" kicker="Training data" title="How much [training data]{.hl}?"}
+![The same 365 training days, drawn from 1, 3, 5 or 7 years: [one year is not enough]{.hl}.](figures/temp/p15_training_years.png){width="100%"}
+
+[15-day rolling error on 2021–22. TEMP · talk p. 15 · Kaira; reading of the plot to confirm]{.temp}
+:::
+
+:::
+
+::: {.col}
 
 ::: {.section stage="3" kicker="Batch generation" title="Tiles [at least 10× the cloud size]{.hl}"}
 ![Seams at 88 and 112 px tiles; [128 px and whole-frame are clean]{.hl}.](figures/temp/p37_tile_sweep.png){width="100%"}
@@ -217,6 +195,18 @@ filled = mtg.gapfill_std(ds, model, options,
                          time="2024-09-04")
 ```
 [The bundle records channel order, standardization and flags, so prediction rebuilds the training inputs exactly. `time` also takes a list, a slice, or nothing (the whole record).]{.note}
+:::
+
+::: {.status color="red" title="Not solved yet"}
+- **Coast:** the model smooths sharp coastal blooms; persistence (yesterday's value) does better there.
+- **Daily data:** roughly tied with persistence overall; ahead in open water and on 3-day composites.
+- **Large gaps:** broad structure is the hard part.
+:::
+
+::: {.status color="blue" title="Next"}
+- **Multiscale loss** to reward broad structure.
+- **Climatology baseline** inside large gaps.
+- **PACE orbital-swath flag** to separate swaths from clouds.
 :::
 
 :::

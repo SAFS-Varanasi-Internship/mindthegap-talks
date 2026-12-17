@@ -204,6 +204,16 @@ Five columns (widths 16,12,12,12,12), read left to right:
   four days, yesterday's clouds outlined. Schematic: no scores. Smoothing re-implemented in numpy because
   auto mode blocked adding scipy to the poster venv.
 
+## Layout v6 (Eli, 2026-12-17)
+
+- **Stage blocks run in order**: col 3 pipeline → stage 1 datacube; col 4 stage 2 (fake clouds, split,
+  training data); col 5 stages 3, 4, 5, then Not solved yet and Next (no room left under the pipeline).
+- Synthetic-cloud figure is one row: Random (day 1, day 2) · Autocorrelated (day 1, day 2); no outlines.
+- Fake-clouds block: the leak bar chart (21% → 4%) and its notes are **off the poster** (ledger row stays
+  settled; usable at the board). New text: leakage appears when the previous and next day are predictors as
+  well as the current day; those days matter because swath gaps move greatly from day to day. Caption in
+  Eli's words (random clouds → yesterday saw today's hidden pixels; slow clouds → hidden both days).
+
 ## 5a. The summer talk is the poster's content (Eli, 2026-12-17)
 
 Eli: the 2026-Summer talk (`../2026-Summer/Varanasi Internship Presentation Summer 2026 (1).pdf`,
