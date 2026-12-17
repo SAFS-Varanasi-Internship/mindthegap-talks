@@ -1,0 +1,151 @@
+# AMS 2027 poster: plan and notes
+
+Status: **plan only** (2026-12-17). Nothing drafted or rendered yet.
+
+Decisions (Eli, 2026-12-17):
+- Print size **42 in H × 68 in W, landscape, 4 columns** (a 4 × 6 ft board assumed; confirm on the 107th presenter page).
+- Abstract item (4): **option b**. Present the scale diagnostics (tile/cloud ratio, error vs gap size) as the multiscale evaluation; the multiscale loss (#25) goes under Next steps.
+- Framing: **workflow first, evaluation brief.** Most of the area goes to the pipeline, the lessons and deployment. The persistence comparison gets one compact block with its caveats.
+
+## 1. Brief
+
+| | |
+|---|---|
+| Meeting | AMS 107th Annual Meeting, Denver, CO |
+| Session | Poster, Wed Jan 13 2027, 3:00–4:30 PM, Hall A, Colorado Convention Center |
+| Program page | https://ams.confex.com/ams/107ANNUAL/meetingapp.cgi/Paper/497283 |
+| Board | The 106th meeting used 4 ft H × 6 ft W (1.2 × 1.8 m), landscape, Velcro; AMS says sizes vary by meeting and orientation cannot be changed. The 107th page was not found. Proposed print: **42 in H × 68 in W**, 4 columns (~15.5 in each), 32 pt body. |
+| Remote option | AMS uses a "Virtual Poster Slam" (slides/PDF on Zoom) for remote presenters only. Not planned. |
+| Authors | Eli Holmes (NOAA; UW SAFS), Troy Russo (UW Stats & Math), Kaira Nair (UW AMATH) |
+| Who stands at it | Eli |
+| Audience | AMS AI / satellite / ocean sessions: comfortable with remote sensing and ML vocabulary, not with this codebase. |
+| Same abstract | also the UW eScience talk on Jan 21 (`../2027-escience/`). Build the figures once and use them for both. |
+
+**The one sentence the reader should leave with (draft):** You can train a
+gap-filling U-Net directly from cloud-hosted, larger-than-memory ocean-color
+data, using the data's own observations as the answer key, and ship it as a
+reusable bundle. Judged honestly against persistence, its value is in filling
+large gaps, not scattered daily ones.
+
+## 2. Sources read
+
+| Source | Where | Notes |
+|---|---|---|
+| Abstract | `2027-ams-poster/abstract.md` | the promise: 4 items |
+| Summer talk | `2026-Summer/Varanasi Internship Presentation Summer 2026 (1).pdf` (47 pp, text via pdftotext) | intern talk; headline numbers |
+| Package + bundle | `~/mindthegap` `main` @ `4969cfb` | `mindthegap/` (data, training, model_bundle, cloud_bank), `docs/examples/1–3`, `models/io-shared-public-unet-bundle/`, `example-windows-setup/` (SkyPilot) |
+| Intern results | `~/mindthegap` `origin/troy-branch` @ `6b8d7b7` (2026-12-10) | `book/2…12-*.ipynb`; writeups `book/tiling_artifact_writeup.md`, `global_pipeline_writeup.md`, `pace_gapfill_writeup.md`, `loss_fix_update.md`, `ablation_report.md`, `copernicus_writeup.md` |
+| Issues | `#14` patch strategies (5-seed results), `#25` multiscale loss (open, no runs), `#24` bottleneck, `#59` multiple targets | |
+| PRs | `#61` Kaira multi-target (merged 2026-08-21) | source for the multivariate numbers, not yet traced to a notebook |
+
+Notebook cell numbers are not yet recorded for each claim; do that while
+porting figures.
+
+## 3. Evidence ledger
+
+MAE values are held-out synthetic-cloud MAE in log Chl-a unless stated.
+"Persistence" = previous real observation at that pixel.
+
+| # | Claim | Evidence | Source | Status |
+|---|---|---|---|---|
+| 1 | Lazy patch generation (xarray + Dask + xbatcher) keeps memory flat; streaming, non-streaming, patch and whole-domain training give per-day error within ~1% | 20 days × 4 pipelines vs Copernicus; summer talk "Result 1" | troy-branch `book/2-U_Net-Streaming_Version`, `4-Model_Comparison` | settled (cells to trace) |
+| 2 | Spatially rechunked store is byte-identical; model differences are seed noise (~5%), paired t-test p ≈ 0.98 | m1 0.2050±0.0106 vs m3 0.2051±0.0087, 5 seeds | `book/3-U_Net-Spatial_Chunked`, `6-Spatial_Seed_Robustness` | settled |
+| 3 | Patch-sampling strategy ranking depends on region and loss: random best on the old region (0.206 vs 0.23–0.26, 5 seeds); grids best after moving to a cleaner region with masked loss (0.273/0.279 vs random 0.311) | two 5-seed tables that disagree | issue #14; `book/5-Spatial_Chunk_Strategies` | tentative; show only as "depends on coverage", or cut |
+| 4 | Tiling artifact is set by the tile-to-cloud ratio: gone at tile ≈ 10× cloud σ (128 px for σ = 12), same pixel threshold at 25 km (IO) and 4 km (Copernicus) | visual panels; error flat across tile sizes | `book/11-Tile_Size_Sweep`, `tiling_artifact_writeup.md` | settled (qualitative threshold) |
+| 5 | Independent synthetic clouds leak information through the neighbor-day channels: those channels cut error 21% with independent clouds, 4% with temporally persistent clouds | ablation | `book/7-PACE_Starter`, `pace_gapfill_writeup.md` | settled |
+| 6 | Against persistence on daily data the U-Net ties or loses overall: Arabian Sea 0.205 vs 0.196; coast 0.40 vs 0.32; wins open water with the seasonal channel 0.180 vs 0.191; wins on 3-day composites (~0.15 vs 0.19) | single runs per config | `loss_fix_update.md`, `ablation_report.md`, `book/8-Feature_Ablation` | tentative; **caveat must be on the poster** |
+| 7 | U-Net error grows with gap size (0.12 → 0.32 for σ 4 → 20 px); persistence flat (~0.195); nearest-neighbor matches or beats the U-Net at every size | quick per-size runs, noisy | `loss_fix_update.md` | tentative. This is the evidence behind the abstract's "challenge of recovering broader spatial structure" |
+| 8 | The U-Net fills the ~16% of held-out pixels with no previous-day value (where persistence cannot predict) at ~0.20 | one run | `loss_fix_update.md` | tentative |
+| 9 | Per-frame vs per-pixel averaging reverses the verdict (0.227 vs 0.309 per frame; 0.311 vs 0.223 pooled, 9-day composites) | table | `copernicus_writeup.md`, `book/9-Copernicus_Plankton` | settled; a useful methods warning |
+| 10 | Global 4 km model, trained region by region on AWS GPUs (SkyPilot), fills coherently with no seams or date-line break | maps only, **no score** | `book/12-Global_Pipeline`, `global_pipeline_writeup.md`, `example-windows-setup/recipes/region_train.*` | tentative (visual only) |
+| 11 | Trained model saved as a bundle (`model.keras`, `options.json`, `make_dataset.py`, `metrics.json`, model card); `load_model_bundle` + `prepare_model_data(mode="gapfill")` reproduce inputs; loadable from Hugging Face | code + example | `main`: `mindthegap/model_bundle.py`, `docs/examples/3-Gapfill.ipynb`, `models/io-shared-public-unet-bundle/` | settled (code). **[check]** is a bundle actually published on HF (Eli thinks not; asking Troy 2026-12-18), and can it fill a full record? |
+| 12 | Reads cloud-hosted Zarr and Icechunk, including virtual stores | `mindthegap/data.py`, `options.py` mention Icechunk | `main` | settled for PACE: Eli confirmed the work uses the PACE Icechunk store (2026-12-17); note which notebooks/figures read it |
+| 13 | A joint multivariate model helps sparse groups (DIATO 0.298 joint vs 0.383 separate) but hurts CHL (0.226 vs 0.181) | summer talk table | PR #61; not traced | tentative; the Copernicus writeup says the functional-type variables are too sparse in 1997–2002. Cut or put in Next steps. |
+| 14 | Model reproduces small- to medium-scale features and seasonal patterns | example maps; seasonal channel helps only where seasonality is strong (Arabian Sea) | `ablation_report.md`, summer talk maps | tentative (qualitative) |
+| 15 | Multiscale approaches improve spatial fidelity (abstract item 4) | **none: issue #25 open, not run** | | **open** |
+
+### Abstract vs evidence
+
+- **Item (4), multiscale approaches, has no results.** Options: (a) run the
+  issue #25 multiscale loss before Jan 13 (about 4 weeks; needs GPU time and
+  a scored comparison); (b) present the scale diagnostics we do have (rows 4,
+  5, 7: the tile/cloud ratio and the gap-size curve) as the "multiscale
+  evaluation", with the multiscale loss as next steps; (c) put it only in Next
+  steps. **Decided: (b).**
+- "Reproduce small- to medium-scale features and seasonal patterns" is
+  supported only qualitatively (row 14). The poster should say "in example
+  maps".
+- The abstract does not mention persistence. The results do (rows 6–8), and
+  they qualify how good the model is. The poster should show them with their
+  caveats.
+
+## 4. Story: main message and block plan
+
+**Title candidates** (each states a finding):
+
+1. *Training an ocean-color gap-filling U-Net directly from cloud-hosted data: scalable to the globe, and honest about where it helps*
+2. *A self-supervised U-Net fills ocean-color gaps from cloud-hosted data; its value is in large gaps that persistence cannot reach*
+
+**Main message:** The workflow trains a U-Net directly from cloud-hosted,
+larger-than-memory ocean-color data, using synthetic clouds on real
+observations as the answer key, and packages the model for reuse on any date
+range. Synthetic-cloud evaluation must use temporally persistent clouds and
+must compare against persistence. Judged that way, the model's value is in
+filling large gaps.
+
+Layout: landscape, 4 columns, reading down then across. Budget: ~700 words of
+body text, 6–7 figures.
+
+| Col | Block | Content (≤120 words each) | Figure | Ledger | Source / new work |
+|---|---|---|---|---|---|
+| 1 | **Key Points** (.highlight) | (1) trains from cloud-hosted Zarr/Icechunk without downloading, memory flat; (2) synthetic clouds turn the dataset into its own training and test set, but they must persist in time or the score is inflated; (3) trained models ship as a reusable bundle that fills one date, a subset or the full record; the main limit is broad structure in large gaps | none | 1, 5, 6–8, 11 | text |
+| 1 | Why gap-fill ocean color | daily chl maps mostly empty (clouds, PACE orbital swaths) | F1 observed vs filled day | 14 | port from summer talk map / `3-Gapfill` |
+| 1 | Self-supervised training | hide observed pixels, predict, score only there; input channels; U-Net chosen for spatial context | F2 schematic: observed → +synthetic clouds → U-Net → error at hidden pixels | none | new diagram |
+| 2 | Cloud-native workflow | Zarr/Icechunk → xarray/Dask → xbatcher patches → GPU (Hub or SkyPilot/AWS) → bundle → `gapfill` dates or record | F3 pipeline diagram | 1, 10, 11, 12 | new diagram (Typst/mermaid or matplotlib) |
+| 2 | Scaling checks | streaming = in-memory within 1%; rechunk lossless (p ≈ 0.98, 5 seeds); GPU and RAM ceilings | small table | 1, 2 | from notebooks |
+| 2 | Deploy: the model bundle | what is in it; 3 lines of code to fill a date range; HF | code snippet + file tree | 11 | `docs/examples/3-Gapfill` |
+| 3 | Lesson 1: tile ≥ 10× cloud size | the seam artifact and the ratio rule, same at 25 km and 4 km | F4 fills by tile size (Oman, 4 km) | 4 | `book/11`; port plot |
+| 3 | Lesson 2: clouds must persist in time | the 21% → 4% leak | F5 bars | 5 | `book/7` |
+| 3 | Scale diagnostics (abstract item 4, if option b) | error vs synthetic gap size, U-Net vs persistence vs nearest-neighbor | F6 line chart | 7 | `loss_fix_update.md` numbers; **re-run with seeds preferred** |
+| 4 | How good is it? (brief, ≤80 words) | one small table: daily overall ~tie, open water win, coast loss, 3-day composites win; single runs; per-pixel scoring | F7 small table (or compact bars) | 6, 8, 9 | `book/8`, ablation; single runs, so caveated |
+| 4 | Toward global | 4 km global fill trained region by region, no seams; no score yet | F8 global map | 10 | `book/12` / SkyPilot eval recipe |
+| 4 | Next steps | multiscale loss (#25); climatology baseline on gap interiors; PACE swath flag; multivariate PFTs on post-2014 data | none | 13, 15 | text |
+| 4 | References · Code (QR) · Acknowledgements | Varanasi internship, eScience, hubs | QR → repo | | |
+
+Column breaks after: "Self-supervised training", "Deploy", "Scale diagnostics".
+
+If space runs short, cut in this order: scaling-checks table → F5 (keep one
+sentence) → F8.
+
+## 5. Figure plan
+
+Draw at print size: one column ≈ 15.5 in (if 4 columns on 68 in), 300 dpi,
+labels 22–28 pt. One `scripts/fig_*.py` each. Slow steps go in `scripts/compute_*.py`, which write `data/`.
+
+| Fig | Reader should see | Data | From | Script | Status |
+|---|---|---|---|---|---|
+| F1 | one day: observed (mostly white) → filled | bundle + IO/Copernicus day | `docs/examples/3-Gapfill` | `fig_observed_filled.py` | to do; needs a model run (bundle exists) |
+| F2 | how synthetic clouds make the answer key | one real day + synthetic mask | `mindthegap.cloud_bank` / synthetic clouds | `fig_selfsupervised.py` | to do |
+| F3 | data → patches → GPU → bundle → fills | none | | diagram | to do |
+| F4 | seams appear below 10× cloud σ | 4 km Oman fills at 88/112/128/whole | `book/11-Tile_Size_Sweep` | `fig_tiling.py` | port; check whether model outputs are cached or need retraining |
+| F5 | neighbor-day benefit collapses with persistent clouds | 2 × 2 numbers | `book/7` | `fig_leak.py` | port (numbers only) |
+| F6 | U-Net degrades with gap size; persistence flat | 4 sizes × 3 methods | `loss_fix_update.md` runs | `fig_gapsize.py` | numbers exist but are noisy single runs; locate notebook |
+| F7 | where the model beats persistence | ablation table | `book/8`, `ablation_report.md` | `fig_vs_persistence.py` | port |
+| F8 | coherent global 4 km fill | global composite | `book/12` / `recipes/eval_region.py` (AWS) | `fig_global.py` | needs outputs from the AWS runs; ask Troy where they are |
+| QR | repo link | | | `qr_code.py` | template |
+
+## 6. Spoken walkthroughs (to write after the draft)
+
+- 1 minute: problem → self-supervised trick → runs from the cloud and ships as a bundle → honest result.
+- 3 minutes: add the two lessons (tile ratio, temporal leak) and the persistence comparison.
+
+## Open questions
+
+Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design is undecided: Eli posted design ideas during AGU (Dec 7–11); location to be confirmed.
+
+
+1. Confirm the board size once the 107th presenter page is posted.
+2. Title choice. With workflow-first framing, title 1 fits better.
+3. Source of truth: troy-branch notebooks (Dec 10) for results and `main` for the package. Are any troy-branch results superseded by later work on `main` (for example the full-target MSE loss in the global writeup versus the held-out masked loss in `loss_fix_update.md`)?
+4. Can Troy and Kaira supply cached outputs (F4, F8, multivariate), or should we re-run on the hub (check `cat /sys/fs/cgroup/memory.max`)?
+5. Poster folder: set up from `~/quarto-talk-template/poster` inside `2027-ams-poster/`.

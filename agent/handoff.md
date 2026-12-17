@@ -1,0 +1,40 @@
+# Handoff: mindthegap-talks
+
+Rolling session state. Lean on purpose: details live in each event's
+`NOTES.md`. This is orientation, not a task list.
+
+## State (2026-12-17)
+
+- Branch `ams-poster-plan`: added `AGENTS.md`, `CLAUDE.md`, this handoff and
+  `2027-ams-poster/NOTES.md`. No PR yet.
+- **AMS poster (Jan 13, 2027): planned, not drafted.** `2027-ams-poster/NOTES.md`
+  has the brief, a 15-row evidence ledger, a 4-column block plan, a figure
+  plan (F1–F8) and the open questions. The poster folder has not been copied
+  from the template yet.
+- eScience talk (Jan 21): abstract only. Reuse the poster's figures.
+
+## Decisions Eli made (2026-12-17)
+
+- Poster 42 in H × 68 in W, landscape, 4 columns (assumes a 4 × 6 ft AMS
+  board like the 106th meeting's; confirm on the 107th presenter page).
+- Framing: **workflow first, evaluation brief.** The comparison with
+  persistence gets one compact block, with its caveats.
+- Abstract item (4), "multiscale approaches": present the scale diagnostics
+  (tile/cloud ratio, error vs gap size). The multiscale loss (mindthegap issue
+  #25, not run) goes under Next steps.
+- The work uses the **PACE Icechunk** store (Eli confirmed).
+- Eli stands at the poster.
+
+## Waiting on Eli (her talk with Troy, 2026-12-18)
+
+- Whether later work on `main` supersedes any troy-branch results (e.g. full-field MSE vs hidden-pixel-only loss).
+- Saved model outputs for F4 (tiling artifact) and F8 (global map) from the AWS runs.
+- Whether a model bundle is published on Hugging Face (Eli thinks not).
+- The poster design: Eli posted new design ideas during AGU (Dec 7–11). Where
+  they are is not yet known. Her AGU26 poster is at `~/chla-z/docs/agu26-poster.pdf`.
+
+## Pointers
+
+- Results source: `~/mindthegap` `origin/troy-branch` @ `6b8d7b7`; package on `main` @ `4969cfb`.
+- Poster template: `~/quarto-talk-template/poster`; template plans in eeholmes/quarto-talk-template issues #4, #5.
+- Design notes: none yet. Add `docs/design/` when a decision outgrows a `NOTES.md`.
