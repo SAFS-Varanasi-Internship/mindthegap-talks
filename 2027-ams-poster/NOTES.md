@@ -70,7 +70,7 @@ MAE values are held-out synthetic-cloud MAE in log Chl-a unless stated.
 | 10 | Global 4 km model, trained region by region on AWS GPUs (SkyPilot), fills coherently with no seams or date-line break | maps only, **no score** | `book/12-Global_Pipeline`, `global_pipeline_writeup.md`, `example-windows-setup/recipes/region_train.*` | tentative (visual only) |
 | 11 | Trained model saved as a bundle (`model.keras`, `options.json`, `make_dataset.py`, `metrics.json`, model card); `load_model_bundle` + `prepare_model_data(mode="gapfill")` reproduce inputs; loadable from Hugging Face | code + example | `main`: `mindthegap/model_bundle.py`, `docs/examples/3-Gapfill.ipynb`, `models/io-shared-public-unet-bundle/` | settled (code). **[check]** is a bundle actually published on HF (Eli thinks not; asking Troy 2026-12-18), and can it fill a full record? |
 | 12 | Reads cloud-hosted Zarr and Icechunk, including virtual stores | `mindthegap/data.py`, `options.py` mention Icechunk | `main` | settled for PACE: Eli confirmed the work uses the PACE Icechunk store (2026-12-17); note which notebooks/figures read it |
-| 13 | A joint multivariate model helps sparse groups (DIATO 0.298 joint vs 0.383 separate) but hurts CHL (0.226 vs 0.181) | summer talk table | PR #61; not traced | tentative; the Copernicus writeup says the functional-type variables are too sparse in 1997–2002. Cut or put in Next steps. |
+| 13 | A joint multivariate model helps sparse groups (DIATO 0.298 joint vs 0.383 separate) but hurts CHL (0.226 vs 0.181) | summer talk table | PR #61; not traced | tentative; the Copernicus writeup says the functional-type variables are too sparse in 1997–2002. **Dropped (Eli, 2026-12-17).** |
 | 14 | Model reproduces small- to medium-scale features and seasonal patterns | example maps; seasonal channel helps only where seasonality is strong (Arabian Sea) | `ablation_report.md`, summer talk maps | tentative (qualitative) |
 | 15 | Multiscale approaches improve spatial fidelity (abstract item 4) | **none: issue #25 open, not run** | | **open** |
 
@@ -134,7 +134,59 @@ Column breaks after: "Self-supervised training", "Deploy", "Scale diagnostics".
 If space runs short, cut in this order: scaling-checks table → F5 (keep one
 sentence) → F8.
 
-## 5. Figure plan
+## 5a. The summer talk is the poster's content (Eli, 2026-12-17)
+
+Eli: the 2026-Summer talk (`../2026-Summer/Varanasi Internship Presentation Summer 2026 (1).pdf`,
+47 pages: pp. 1–19 the talk, p. 20 "new slides after this", pp. 21–47 extra slides) **is the content
+the poster will show**. **Drop the multivariate U-Net** (pp. 16, 43–47) and ledger row 13.
+The figures were made by Troy and Kaira. The PDF was exported from Google Slides. Troy's own deck
+is `final_notebooks/Sept14_Troy_slides_v3.pptx` on `origin/troy-branch`; it holds the same
+images at the same low resolution.
+
+### Inventory of the talk's figures (read page by page, 2026-12-17)
+
+"Code" = where the plotting code is (all on `~/mindthegap` `origin/troy-branch` @ `6b8d7b7` unless noted).
+Every notebook there has **cleared outputs** (except nb5 and nb11), and most read local caches
+(`pace_arabsea_3day.zarr`, memmaps) or retrain models. **This hub has no GPU** (no `nvidia-smi`)
+and a ~3.6 GB memory cap, so retraining here is not an option. Every image embedded in the PDF is
+≤ ~2000 px wide, which at poster size (a 15 in column at 300 dpi = 4500 px) prints at ≤ ~130 dpi.
+
+| p. | Figure | Code | Data needed to redraw | Use on poster |
+|---|---|---|---|---|
+| 2 | cloudy day → U-Net → gap-free map (Arabian Sea thumbnails) | none found (slide drawing) | one observed/filled pair | yes → F1 / header art; redraw |
+| 3 | PACE observed vs U-Net fill, Indian Ocean 2024-04-15; global strip 1 (Pacific) 2024-09-04 | `example-windows-setup/recipes/eval_region.py` (strips); `gapfill_graphs.py` / `train.py` ("Gap-filled entire region") | Troy's global model + `options.json` in his HF bucket; NASA Earthdata login; CPU inference is enough | **yes, F1 + F8** |
+| 4 | CNN: map → zoomed patch → 3×3 filter → feature map | none found | any chl day | maybe (explainer); cut first |
+| 5 | U-Net for chl gap-filling diagram (encoder/decoder maps) | none (drawn, has a NOAA logo) | — | yes as a redrawn schematic, F2 |
+| 6 | U-Net vs DINCAE architecture diagram | none (drawn) | — | probably not (DINCAE not in abstract) **[ask]** |
+| 7 | RAM limit: whole cube crashes vs one tile streams | none (drawn) | none | yes, small, in pipeline stage 3; redraw in Typst |
+| 8 | Indian Ocean tile grid: dot = trained tile, × = dropped | nb8 `8-Feature_Ablation.ipynb` cell 11 (also nb9) | land/ocean mask of the 600×696 region (cheap) | maybe, pipeline stage 2 |
+| 9, 39 | PACE Rrs 502 global day (swaths); observed / real PACE gaps 52% / shape-filtered 13% / synthetic 40% | Rrs map: not found; masks: nb7 `7-PACE_Starter.ipynb` cell 23 (shape-filtered) and `mindthegap/selfsup.py` | one PACE L3 day (Icechunk) — cheap | **yes, F2 "why synthetic clouds"** |
+| 10, 42 | temporal leak bars: prev/next helps 21% (independent) vs 4% (correlated), persistence dashed | experiment in nb7 cells 34–38 (writes `pace_ac/*.json`); **bar-chart code not found** | the 4 JSON results (U-Net, persistence per config) — **ask Troy**; else re-run 4 trainings (GPU) | **yes, F5** (just 4 numbers + persistence) |
+| 11, 12, 37 | tiling artifact: fills at 88/112/128/160 px/whole, Oman 4 km, 2 days | nb11 `11-Tile_Size_Sweep.ipynb` cells 8, 13, 19 (`copoman_fills.png`; outputs saved in the notebook) | predictions per tile size (retrain = GPU) — **ask Troy** for `copoman_fills.png` at higher dpi or the prediction arrays | **yes, F4** |
+| 13 | global strip 7 (Indonesia/Australia) observed vs filled 2024-09-04 | `eval_region.py` | as p. 3 | **yes, F8** |
+| 14 | split schemes (random days / contiguous / blocked) + daily error on unseen years 2021–22 | **not in the repo** (Kaira's) | Kaira's results | **[ask Eli]** include? |
+| 15 | how much training data helps: 15-day rolling MAE, 1/3/5/7 yr and 250–1000 d | **not in the repo** (Kaira's) | Kaira's results | **[ask Eli]** include? |
+| 23 | four-panel day: observed / flags / U-Net prediction / observed − predicted (IO, 2019-01-01) | nb5 `5-Spatial_Chunk_Strategies.ipynb` cell ~16 (outputs saved) | IO.zarr (public GCS) + a trained model | yes → F2 alternative |
+| 24 | U-Net + Ronneberger et al. 2015 Fig. 1 | — | — | **do not reuse the paper figure**; cite it and draw our own |
+| 26 | loss curves, organised vs random split | not traced | — | no |
+| 32 | 20 days × 5 methods map grid (pipeline sound, ~1%) | nb4 `4-Model_Comparison.ipynb` (outputs saved); `20vis.png` (1136×3556) on troy-branch | — | maybe small; the ~1% headline number comes from here |
+| 34 | patch strategy bars, 5 seeds (grids 0.273/0.279 vs random 0.311) | nb6 `6-Spatial_Seed_Robustness.ipynb` cell 10 (outputs cleared) | per-seed results — ask Troy | maybe (ledger row 3: tentative) |
+| 35 | chunk coverage maps, old vs new region | nb5 cell 4 | IO.zarr mask (cheap) | no |
+| 40 | PACE four-panel day 2025-11-10 (observed / flags / prediction / difference) | nb7 cell 33 | PACE cache + trained model | maybe |
+| 41 | prediction-error maps, days × strategies | nb5 cell 17 | — | no |
+| 16, 43–47 | multivariate | — | — | **dropped (Eli)** |
+
+### What this changes
+
+- Drawn schematics (pp. 2, 5, 7, the cloud-mask strip on p. 9) are best redrawn natively in
+  Typst or matplotlib at print size; no data is needed except one PACE day for the masks.
+- Map figures (pp. 3, 11–13) need **model outputs we do not have**: Troy's global model and
+  options (in his HF bucket, used by `eval_region.py`) and the nb11 tile-size predictions.
+- Bar charts (pp. 10, 34) need only a handful of numbers, but the source JSONs are not in the
+  repo; the numbers in the slides are the only record.
+- Kaira's split and training-data results (pp. 14–15) have no code in the repo.
+
+## 5. Figure plan (pre-inventory; superseded where 5a differs)
 
 Draw at print size: one column ≈ 15.5 in (if 4 columns on 68 in), 300 dpi,
 labels 22–28 pt. One `scripts/fig_*.py` each. Slow steps go in `scripts/compute_*.py`, which write `data/`.

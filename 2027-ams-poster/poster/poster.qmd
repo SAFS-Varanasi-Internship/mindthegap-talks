@@ -191,7 +191,7 @@ filled = mtg.gapfill_std(ds_std, model, options, time=slice("2024-03", "2025-12"
 - **Multiscale loss** that scores the fill at 1×, 4× and 16× pooling, for broad structure.
 - **Climatology baseline** inside large gaps, where persistence has no value to copy.
 - **PACE orbital-swath flag** to separate swaths from clouds.
-- Plankton groups jointly with chl-a, on the denser post-2014 record.
+
 :::
 :::
 
