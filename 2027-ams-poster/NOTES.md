@@ -294,6 +294,42 @@ labels 22–28 pt. One `scripts/fig_*.py` each. Slow steps go in `scripts/comput
   Makefile sets `TYPST_IGNORE_SYSTEM_FONTS=true`, so the bundled Roboto is used; check with
   `pdffonts poster.pdf`. The template's own example poster has the same bug (not fixed there).
 
+## Troy's answers (2026-12-17): implications
+
+Verbatim answers: `answers-troy.md`. Nothing in the ledger or poster has been
+changed yet; these are the consequences to act on.
+
+- **Current results = hidden-pixel loss** (open question 3 answered). Row 6
+  ("Not solved yet", 0.205 vs 0.196) stands. Rows 3 and 5 predate the loss
+  change: their comparisons hold, but their numbers must not sit next to row 6's
+  as if on one scale. Mark each block's loss on the poster or in the ledger.
+- **Row 7 (error vs gap size) cannot go on as is.** Persistence was scored only
+  where yesterday exists, the U-Net on all hidden pixels (~16% harder). This was
+  the evidence behind abstract item (4) under decision (b). Either Troy re-runs it
+  with seeds on matched pixels (needs SkyPilot, which he cannot reach yet), or
+  item (4) rests on rows 4 and 5 (tile/cloud ratio, temporal leak) alone.
+- **Row 1 traced:** nb4 cell 21, MAE 0.785 / 0.776 / 0.786 / 0.783 (spread
+  1.3%), Arabian Sea, test year 2019, one seed, batch sizes differ. Supports
+  "the four pipelines give the same model", not "the model is good". The ledger's
+  "20 days × 4 pipelines vs Copernicus" needs reconciling with this.
+- **Row 10 (global/large-region):** never compared with persistence: "it scales"
+  only, as the ledger already says.
+- **Row 5 details:** synthetic clouds ~6 px across; pre-loss-change; one seed.
+- **IO.zarr is Copernicus Arabian Sea, not PACE.** Check every ledger row,
+  inventory entry and poster caption that says "IO" or "PACE" (row 4 names IO and
+  Copernicus as if distinct; row 12 should list which results read PACE Icechunk).
+- **This hub is in us-west-2** (checked 2026-12-17), so the global strips (F8)
+  and the swath figure can be redrawn here on CPU once the model files arrive.
+  Redraw in Chl units, not standardized values.
+- **Tile-size models are on this hub** (`/home/jovyan/shared-public/mindthegap/models/`,
+  46 files, e.g. `artUP_{88,112,128,160,whole}px_bs12.keras`), so F4 could be
+  redrawn here without waiting, if the matching data and options are clear.
+- **Sep 4 overwrite:** the Indo-Pacific model in Troy's bucket and six of its
+  images are now a 3-epoch test. Use only the 12 monthly Indo-Pacific images.
+- Still open: HF bundle (Troy says "storage bucket"; not clear it is Hugging
+  Face), per-seed files, leak result files + chart script, swath date, his
+  before/after pick. Kaira's list and Eli's list are unanswered.
+
 ## Open questions
 
 Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design is undecided: Eli posted design ideas during AGU (Dec 7–11); location to be confirmed.

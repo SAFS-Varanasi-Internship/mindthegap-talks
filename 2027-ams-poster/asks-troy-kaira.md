@@ -13,6 +13,8 @@ Everything below was checked against `~/mindthegap` `origin/troy-branch` @ `6b8d
 
 ## Troy
 
+Answered 2026-12-17: `answers-troy.md`; implications in `NOTES.md`.
+
 1. **Anything newer than Dec 10?** Eli heard he added more; nothing past `6b8d7b7`
    is on GitHub. Is there unpushed work, or results kept somewhere else?
 2. **Global model** (talk pp. 3 and 13: the global strips, observed vs filled).
