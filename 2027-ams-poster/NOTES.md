@@ -1,10 +1,20 @@
 # AMS 2027 poster: plan and notes
 
-Status: **plan only** (2026-12-17). Nothing drafted or rendered yet.
+Status (2026-12-17): **skeleton rendered**, `poster/poster.pdf` (one page, 68 × 42 in).
+Text drafted from the ledger; figures F1, F2, F4–F6 and F8 are gray placeholders. Build with
+`cd poster && make venv && make` (`make poster` renders only).
 
 Decisions (Eli, 2026-12-17):
 - Print size **42 in H × 68 in W, landscape, 4 columns** (a 4 × 6 ft board assumed; confirm on the 107th presenter page).
 - Abstract item (4): **option b**. Present the scale diagnostics (tile/cloud ratio, error vs gap size) as the multiscale evaluation; the multiscale loss (#25) goes under Next steps.
+- Design **A** (Eli, 2026-12-17): the Nowak et al. HClimRep-Ocean AGU26 poster, from her
+  design notes (`eeholmes/executive-planner` `notes/talks/design-patterns.md`): a navy title bar of at most 10%
+  of the height with three headline numbers; all-caps kicker plus a claim heading; a vertical flow ending in
+  a solid blue result box; a bottom band of "Not solved yet / Next / Code". Implemented in this
+  folder's fork of the template extension (`poster/_extensions/poster/`), not in quarto-talk-template.
+- Pipeline figure (F3) = the mindthegap README mermaid flow, redrawn as native Typst stages with
+  a "why this step is hard" note beside each. Eli: it shows why the pipeline pieces are hard.
+  **Stage 7, Evaluate, is drawn dashed / "in progress"**: Eli said the bottom of the README flow (evaluation) is not done.
 - Framing: **workflow first, evaluation brief.** Most of the area goes to the pipeline, the lessons and deployment. The persistence comparison gets one compact block with its caveats.
 
 ## 1. Brief
@@ -81,6 +91,13 @@ MAE values are held-out synthetic-cloud MAE in log Chl-a unless stated.
 
 ## 4. Story: main message and block plan
 
+> The block table below is the pre-design plan. The skeleton in `poster/poster.qmd` follows
+> design A: three columns of widths 15 : 25 : 26, plus a bottom band. Left: Why it matters, F1,
+> How it learns + F2. Middle: pipeline stages 1–7 + result box + a 4-line deploy snippet (real
+> API: `load_model_bundle`, `prepare_model_data(mode="gapfill")`, `gapfill_std(time=…)`).
+> Right: Lesson 1 (F5), Lesson 2 (F4), Scale (F6) | Toward global (F8). Bottom band: Not solved yet
+> (the brief comparison with persistence) · Next · Code & refs. Headline numbers: ~1% (ledger 1), 10× (4), 21→4% (5).
+
 **Title candidates** (each states a finding):
 
 1. *Training an ocean-color gap-filling U-Net directly from cloud-hosted data: scalable to the globe, and honest about where it helps*
@@ -139,6 +156,12 @@ labels 22–28 pt. One `scripts/fig_*.py` each. Slow steps go in `scripts/comput
 - 1 minute: problem → self-supervised trick → runs from the cloud and ships as a bundle → honest result.
 - 3 minutes: add the two lessons (tile ratio, temporal leak) and the persistence comparison.
 
+## Rendering gotchas
+
+- On this hub Typst matches system Roboto **Condensed** files under the family "Roboto". The
+  Makefile sets `TYPST_IGNORE_SYSTEM_FONTS=true`, so the bundled Roboto is used; check with
+  `pdffonts poster.pdf`. The template's own example poster has the same bug (not fixed there).
+
 ## Open questions
 
 Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design is undecided: Eli posted design ideas during AGU (Dec 7–11); location to be confirmed.
@@ -148,4 +171,6 @@ Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design i
 2. Title choice. With workflow-first framing, title 1 fits better.
 3. Source of truth: troy-branch notebooks (Dec 10) for results and `main` for the package. Are any troy-branch results superseded by later work on `main` (for example the full-target MSE loss in the global writeup versus the held-out masked loss in `loss_fix_update.md`)?
 4. Can Troy and Kaira supply cached outputs (F4, F8, multivariate), or should we re-run on the hub (check `cat /sys/fs/cgroup/memory.max`)?
-5. Poster folder: set up from `~/quarto-talk-template/poster` inside `2027-ams-poster/`.
+5. To confirm on the poster: the contact email in the footer, funding/acknowledgements, and
+   whether to add an AI-use statement (Eli liked Ilhan's).
+6. Headline number "~1%" rests on ledger row 1, whose notebook cells are not yet traced.

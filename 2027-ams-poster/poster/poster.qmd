@@ -1,0 +1,209 @@
+---
+title: "A self-supervised U-Net learns to fill ocean-color gaps directly from cloud-hosted satellite data"
+subtitle: "Synthetic clouds on real observations are the answer key, and the trained model ships as a bundle that fills one date or a whole record."
+poster-kicker: "MIND THE GAP · open-source gap filling for ocean color"
+author:
+  - name: Eli Holmes
+    affiliations:
+      - ref: noaa
+      - ref: safs
+  - name: Troy Russo
+    affiliations:
+      - ref: stat
+  - name: Kaira Nair
+    affiliations:
+      - ref: amath
+affiliations:
+  - id: noaa
+    name: NOAA, Seattle, WA
+  - id: safs
+    name: UW School of Aquatic and Fishery Sciences
+  - id: stat
+    name: UW Statistics and Mathematics
+  - id: amath
+    name: UW Applied and Computational Mathematical Sciences
+# Headline numbers: only `settled` rows of the evidence ledger (../NOTES.md):
+# ~1% = row 1, 10x = row 4, 21->4% = row 5.
+poster-stats:
+  - value: "~1"
+    unit: "%"
+    text: "per-day error difference between streamed and in-memory training"
+  - value: "10"
+    unit: "×"
+    text: "training tile ≥ 10× the synthetic-cloud size, or seams appear"
+  - value: "21→4"
+    unit: "%"
+    text: "error cut from neighbor days once synthetic clouds persist in time"
+qr-url: "https://github.com/SAFS-Varanasi-Internship/mindthegap"
+qr: figures/qr_code.svg
+qr-caption: github.com/SAFS-Varanasi-Internship/mindthegap
+poster-footer: "AMS 107th Annual Meeting · Denver · Poster, Wed 13 Jan 2027, 3:00–4:30 PM, Hall A · Holmes et al. · [contact email]"
+code-base-url: https://github.com/SAFS-Varanasi-Internship/mindthegap-talks/blob/main/2027-ams-poster/poster/
+bibliography: references.bib
+bibliographystyle: american-meteorological-society
+fig-cap-location: top
+format: poster-typst
+---
+
+<!--
+DRAFT SKELETON (2026-12-17). Gray boxes are figures not yet drawn; see the
+figure plan in ../NOTES.md. Every number here must have a ledger row.
+Design A: see AGENTS.md and _extensions/poster/typst-template.typ.
+-->
+
+:::: {.row widths="15,25,26"}
+
+::: {.col}
+
+::: {.panel title="Why it matters"}
+Daily chlorophyll-a maps from ocean-color satellites such as PACE [@werdell2019pace] are mostly empty: clouds and orbital swaths hide much of the ocean each day.
+
+Gap-filling models exist, but training one on a **large, cloud-hosted record** and then **applying it back to that record** is where most of the work is.
+:::
+
+::: {.placeholder height="9in"}
+**F1** · One PACE day: observed (white = no data) → U-Net fill.
+Shared color bar; land gray.
+:::
+
+::: {.section kicker="How it learns" title="The satellite's own pixels are the answer key"}
+::: {.placeholder height="8in"}
+**F2** · Observed day → add synthetic clouds → U-Net → error scored only at the hidden pixels.
+:::
+
+- **Synthetic clouds** hide pixels we *did* observe; the model learns to restore them.
+- **No gap-free training product needed**: the record that will be filled is also the training set.
+- **U-Net** [@ronneberger2015unet]: filling a gap depends on the spatial context around it (fronts, coastlines, blooms), not on single pixels.
+:::
+
+:::
+
+::: {.col}
+
+::: {.section kicker="The workflow" title="Every step of the pipeline is [hard in its own way]{.hl}"}
+
+::: {.stage num="1" title="Data access" tools="PACE L3 chl-a as a virtual Icechunk store on S3 · xarray · Dask"}
+- **Bigger than memory**, and every read pulls whole chunks: store chunked the way it is read (rechunk verified byte-identical).
+- NASA S3 credentials **expire after about an hour**; long training jobs must renew them or cache.
+:::
+
+::: {.stage num="2" title="Batch generation" tools="split · standardize · flags · synthetic clouds · xbatcher"}
+- Synthetic clouds must **persist in time**, or the model copies the hidden pixel from the next day.
+- Land must come from the product flag, not from "missing all week", or persistent cloud becomes land.
+- One set of global statistics, so every patch is standardized the same way.
+:::
+
+::: {.stage num="3" title="Generated batches" tools="lazy patches, one batch in RAM"}
+- Memory stays **flat as the region grows**; streamed and in-memory training agree within ~1% per day.
+:::
+
+::: {.stage num="4" title="Train" tools="Keras U-Net · Hub GPU or AWS GPUs via SkyPilot"}
+- A GPU fits one image up to **~1000 px per side**; the globe is trained **region by region**.
+- Checkpoint and resume, because long cloud jobs fail slowly.
+:::
+
+::: {.stage num="5" title="Package" tools="model bundle: model.keras · options.json · make_dataset.py · metrics · model card"}
+- The inputs must be **rebuilt exactly** at prediction time: channel order, standardization, flags.
+- One missed step (relabeling real gaps as "to estimate") and the model fills nothing.
+:::
+
+::: {.stage num="6" title="Gap-fill" tools="load_model_bundle → prepare_model_data(mode=&quot;gapfill&quot;)"}
+- Overlapping tiles blended with a Hann window; longitude wrapped at the date line.
+:::
+
+::: {.result}
+One bundle fills **one date, a user-defined region, or the entire satellite record**.
+:::
+
+::: {.stage num="7" title="Evaluate" tools="synthetic-cloud scores · persistence · climatology · science review" status="todo"}
+- Synthetic-cloud scores against persistence are in hand; climatology baselines and a science review are not done.
+:::
+
+:::
+
+::: {.section kicker="Deploy" title="From bundle to [filled record]{.hl} in four lines"}
+```python
+import mindthegap as mtg
+model, options = mtg.load_model_bundle("my-bundle/")   # local or Hugging Face
+ds_std = mtg.prepare_model_data(ds, options, mode="gapfill")
+filled = mtg.gapfill_std(ds_std, model, options, time=slice("2024-03", "2025-12"))
+```
+[`time` takes one date, a list, or a slice; omit it to fill every frame. Output is in standardized units; converting back to chl-a units is in progress.]{.note}
+
+:::
+
+:::
+
+::: {.col}
+
+::: {.section kicker="Lesson 1 · synthetic clouds" title="Fake clouds must [move like real clouds]{.hl}"}
+::: {.placeholder height="6.5in"}
+**F5** · Benefit of the previous/next-day inputs: 21% with independent daily clouds, 4% with clouds that persist in time.
+:::
+:::
+
+::: {.section kicker="Lesson 2 · tiling" title="Train on tiles [at least 10× the cloud size]{.hl}"}
+::: {.placeholder height="7in"}
+**F4** · Fills by training tile size (88, 112, 128 px, whole frame), Oman upwelling, 4 km. Seams below 128 px; same threshold at 25 km.
+:::
+:::
+
+:::: {.row widths="1,1" gutter="0.6in"}
+::: {.col}
+::: {.section kicker="Scale · abstract item 4" title="Error grows [with gap size]{.hl}"}
+::: {.placeholder height="7in"}
+**F6** · Held-out error vs synthetic-cloud size: U-Net, persistence, nearest neighbor. *Single runs; to be re-run with seeds.*
+:::
+:::
+:::
+::: {.col}
+::: {.section kicker="Toward global" title="One model, [the whole ocean at 4 km]{.hl}"}
+::: {.placeholder height="7in"}
+**F8** · Global 4 km fill, trained one region at a time on AWS GPUs. *Visual check only; not yet scored.*
+:::
+:::
+:::
+::::
+
+:::
+
+::::
+
+:::: {.spacer}
+::::
+
+```{=typst}
+#block(below: 0.4in, line(length: 100%, stroke: 2.5pt + poster-primary))
+```
+
+:::: {.row widths="1,1,1" gutter="1.2in"}
+
+::: {.col}
+::: {.status color="red" title="Not solved yet"}
+- **Coast:** the model smooths sharp coastal blooms; yesterday's value (persistence) does better there (log chl-a MAE ~0.40 vs 0.32, Arabian Sea, single runs).
+- **Daily data overall:** roughly tied with persistence (0.205 vs 0.196); ahead in open water and on 3-day composites.
+- **Large gaps:** broad structure is the hard part.
+:::
+:::
+
+::: {.col}
+::: {.status color="blue" title="Next"}
+- **Multiscale loss** that scores the fill at 1×, 4× and 16× pooling, for broad structure.
+- **Climatology baseline** inside large gaps, where persistence has no value to copy.
+- **PACE orbital-swath flag** to separate swaths from clouds.
+- Plankton groups jointly with chl-a, on the denser post-2014 record.
+:::
+:::
+
+::: {.col}
+::: {.status color="gray" title="Code, data & references"}
+Code, notebooks and model bundles: **github.com/SAFS-Varanasi-Internship/mindthegap** (QR, top right).
+
+::: {#refs}
+:::
+
+[Funding and acknowledgements: to confirm. AI-use statement: to confirm.]{.note}
+:::
+:::
+
+::::

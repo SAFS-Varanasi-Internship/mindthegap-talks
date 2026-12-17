@@ -7,15 +7,15 @@ Rolling session state. Lean on purpose: details live in each event's
 
 - Branch `ams-poster-plan`: added `AGENTS.md`, `CLAUDE.md`, this handoff and
   `2027-ams-poster/NOTES.md`. No PR yet.
-- **AMS poster (Jan 13, 2027): planned, not drafted.** `2027-ams-poster/NOTES.md`
-  has the brief, a 15-row evidence ledger, a 4-column block plan, a figure
-  plan (F1–F8) and the open questions. The poster folder has not been copied
-  from the template yet.
+- **AMS poster (Jan 13, 2027): skeleton rendered** in design A (Nowak-style),
+  `2027-ams-poster/poster/poster.pdf`. Text is drafted from the ledger; the figures are
+  gray placeholders. `2027-ams-poster/NOTES.md` has the brief, the ledger, the
+  figure plan, the design decisions and the open questions. Build: `cd 2027-ams-poster/poster && make venv && make`.
 - eScience talk (Jan 21): abstract only. Reuse the poster's figures.
 
 ## Decisions Eli made (2026-12-17)
 
-- Poster 42 in H × 68 in W, landscape, 4 columns (assumes a 4 × 6 ft AMS
+- Poster 42 in H × 68 in W, landscape, 3 columns + a bottom band (assumes a 4 × 6 ft AMS
   board like the 106th meeting's; confirm on the 107th presenter page).
 - Framing: **workflow first, evaluation brief.** The comparison with
   persistence gets one compact block, with its caveats.
@@ -24,14 +24,17 @@ Rolling session state. Lean on purpose: details live in each event's
   #25, not run) goes under Next steps.
 - The work uses the **PACE Icechunk** store (Eli confirmed).
 - Eli stands at the poster.
+- Design A, from Eli's notes `eeholmes/executive-planner` `notes/talks/design-patterns.md`
+  (the local checkout was behind; read it with `git show origin/main:…`).
+- The pipeline figure follows the mindthegap README mermaid, with a "why it's hard" note per
+  stage; Evaluate is shown as not done.
 
 ## Waiting on Eli (her talk with Troy, 2026-12-18)
 
 - Whether later work on `main` supersedes any troy-branch results (e.g. full-field MSE vs hidden-pixel-only loss).
 - Saved model outputs for F4 (tiling artifact) and F8 (global map) from the AWS runs.
 - Whether a model bundle is published on Hugging Face (Eli thinks not).
-- The poster design: Eli posted new design ideas during AGU (Dec 7–11). Where
-  they are is not yet known. Her AGU26 poster is at `~/chla-z/docs/agu26-poster.pdf`.
+- Contact email, funding and acknowledgements, and an AI-use statement for the poster.
 
 ## Pointers
 

@@ -1,0 +1,5 @@
+.venv/
+*.typ
+!_extensions/**/*.typ
+data/*.nc
+.quarto/
