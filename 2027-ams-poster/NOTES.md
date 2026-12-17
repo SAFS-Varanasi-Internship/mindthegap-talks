@@ -183,6 +183,27 @@ Five columns (widths 16,12,12,12,12), read left to right:
   only 1240 px). Left: 1 day × regional tile, one chunk highlighted; right: one chunk = global × 3 days.
 - Split-errors figure is the rolling-mean panel only (bottom 52 % of talk p. 14 image), `figures/temp/p14_split_errors_rolling.png`.
 
+## Layout v5 (Eli's feedback, 2026-12-17)
+
+1. Why it matters · Before · After · Code & references
+2. Autoencoder · **Self-supervised training** · Stage 2 how much training data
+3. Pipeline · Not solved yet · Next
+4. Stage 1 datacube · Stage 2 fake clouds must move like real clouds
+5. Stage 2 split · Stage 3 tiles · Stage 4 train the globe · Stage 5 bundle → filled record
+
+- The self-supervised line moved out of the autoencoder block into the block below, renamed
+  **"Self-supervised training"** (was "Hide observed pixels, predict them, score only there").
+  Only the top two panels of talk p. 40 are kept (observed, flags). Text in Eli's words: **Training**:
+  synthetic clouds (green, flag 1) are pixels with known truth that the model trains on; yellow (flag 2)
+  is the pattern it learns from; real gaps (clouds, swaths) are ignored. **Prediction**: synthetic clouds
+  removed, the model predicts every pixel. (Whether the loss scores only the green pixels or the full field
+  is still the open troy-branch vs main question; the text avoids saying "only".)
+- Cut "PACE L3 in Icechunk is already chunked this way; we rechunked Copernicus to match".
+- New figure `scripts/fig_synthetic_clouds.py`: the package's generator (`data.synthetic_cloud_cube`,
+  main @ 4969cfb; defaults coverage 0.4, blob_sigma 6, time_sigma 2) on a blank grid, time_sigma 0 vs 2,
+  four days, yesterday's clouds outlined. Schematic: no scores. Smoothing re-implemented in numpy because
+  auto mode blocked adding scipy to the poster venv.
+
 ## 5a. The summer talk is the poster's content (Eli, 2026-12-17)
 
 Eli: the 2026-Summer talk (`../2026-Summer/Varanasi Internship Presentation Summer 2026 (1).pdf`,

@@ -32,9 +32,9 @@ fig-cap-location: top
 format: poster-typst
 ---
 <!--
-SKETCH v4 (2026-12-17). Five columns: (1) context + the before/after
-centerpiece + references; (2) how the autoencoder learns; (3) the pipeline
-+ not solved / next;
+SKETCH v5 (2026-12-17). Five columns: (1) context + the before/after
+centerpiece + references; (2) how the autoencoder learns, self-supervised
+training, training data; (3) the pipeline + not solved / next;
 (4)-(5) lessons, each tagged with the color and number of the pipeline stage
 whose problem it solves. Figures tagged TEMP are low-res stand-ins from the
 2026 summer talk. Every number must have a ledger row in ../NOTES.md.
@@ -83,13 +83,23 @@ Code, notebooks and model bundles: **github.com/SAFS-Varanasi-Internship/mindthe
 - **An autoencoder** squeezes a map through a bottleneck and rebuilds it: the encoder keeps the large-scale pattern, the decoder restores full resolution.
 - **Give it a gappy map and ask for the complete one**, and it learns to fill gaps.
 - **A U-Net** [@ronneberger2015unet] adds skip connections that keep coastlines and fronts sharp.
-- **Self-supervised:** we hide pixels the satellite *did* observe, so its own data is the answer key; no gap-free product is needed.
 :::
 
-::: {.section title="Hide observed pixels, predict them, [score only there]{.hl}"}
-![](figures/temp/p40_pace_fourpanel.png){width="100%"}
+::: {.section title="[Self-supervised]{.hl} training"}
+We hide pixels the satellite *did* observe, so its own data is the answer key; no gap-free product is needed.
 
-[observed · flags (land/cloud, hidden, observed) · U-Net prediction · observed − predicted. PACE, Arabian Sea, 2025-11-10.]{.note} [TEMP · talk p. 40]{.temp}
+![](figures/temp/p40_pace_top2.png){width="100%"}
+
+[Observed log Chl *a* (left) and flags (right). PACE, Arabian Sea, 2025-11-10.]{.note} [TEMP · talk p. 40, top panels]{.temp}
+
+- **Training.** The observed map (left) is overlaid with synthetic clouds (**green** on the right). We know the truth under the green, so those are the pixels the model trains on. The **yellow** pixels are the pattern the model learns from to predict the green. Real gaps (clouds and swaths, purple) are ignored in training.
+- **Prediction.** The synthetic clouds are removed and the model predicts every pixel, including real clouds and swaths.
+:::
+
+::: {.section stage="2" kicker="Training data" title="How much [training data]{.hl}?"}
+![The same 365 training days, drawn from 1, 3, 5 or 7 years: [one year is not enough]{.hl}.](figures/temp/p15_training_years.png){width="100%"}
+
+[15-day rolling error on 2021–22. TEMP · talk p. 15 · Kaira; reading of the plot to confirm]{.temp}
 :::
 
 :::
@@ -154,16 +164,23 @@ Synthetic-cloud scores are in hand; baselines and review are not done.
 
 - The data stay in the cloud as **Zarr / Icechunk**, read lazily with xarray; a read always pulls **whole chunks**.
 - Chunks need to be **reasonable, not optimal**: **one day per chunk** matters, and chunks should cover **regional tiles, not the global lat/lon grid**.
-- PACE L3 in Icechunk is already chunked this way; we rechunked Copernicus to match (verified byte-identical).
 :::
 
 ::: {.section stage="2" kicker="Synthetic clouds" title="Fake clouds must [move like real clouds]{.hl}"}
 **Data leakage:** information about the answer reaches the model through its inputs, so the test score looks better than real-world skill.
 
-![Neighbor days cut error 21% with independent clouds, [only 4% once clouds persist]{.hl}.](figures/temp/p10_temporal_leak.png){width="70%"}
+![Clouds drawn fresh each day hide pixels that were visible yesterday (orange outline); [clouds that persist and drift]{.hl} do not.](figures/fig_synthetic_clouds.png){width="100%"}
+
+[The package's cloud generator (40% coverage) on a blank grid; schematic.]{.note}
+
+![Neighbor days cut error 21% with independent clouds, [only 4% once clouds persist]{.hl}.](figures/temp/p10_temporal_leak.png){width="55%"}
 
 [Clouds drawn fresh each day left a hidden pixel visible the next day, and the model copied it. PACE, Arabian Sea; one seed.]{.note} [TEMP · talk p. 10]{.temp}
 :::
+
+:::
+
+::: {.col}
 
 ::: {.section stage="2" kicker="Data splitting" title="Which [train / validation / test split]{.hl}?"}
 ![](figures/temp/p14_split_schemes.png){width="68%"}
@@ -171,16 +188,6 @@ Synthetic-cloud scores are in hand; baselines and review are not done.
 ![On unseen years (2021–22), the [random-day split scored best]{.hl}; all splits beat persistence (gray).](figures/temp/p14_split_errors_rolling.png){width="92%"}
 
 [TEMP · talk p. 14 · Kaira; dataset and region to confirm]{.temp}
-:::
-
-:::
-
-::: {.col}
-
-::: {.section stage="2" kicker="Training data" title="How much [training data]{.hl}?"}
-![The same 365 training days, drawn from 1, 3, 5 or 7 years: [one year is not enough]{.hl}.](figures/temp/p15_training_years.png){width="100%"}
-
-[15-day rolling error on 2021–22. TEMP · talk p. 15 · Kaira; reading of the plot to confirm]{.temp}
 :::
 
 ::: {.section stage="3" kicker="Batch generation" title="Tiles [at least 10× the cloud size]{.hl}"}
