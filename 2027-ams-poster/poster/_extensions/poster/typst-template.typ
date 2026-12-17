@@ -207,8 +207,8 @@
         #if kicker != none { block(below: 0.25in, text(size: 0.8em, weight: "bold", tracking: 0.08em, fill: rgb("#8fb8ff"), upper(kicker))) }
         #block(above: 0in, below: 0.15in, text(size: 1.95em, weight: "bold", title))
         #if subtitle != none { block(below: 0.2in, text(size: 1.05em, subtitle)) }
-        #text(size: 0.95em, author-line)
-        #h(0.3em) #text(size: 0.6em, fill: rgb("#c9d6ea"), affil-line)
+        #text(size: 1.0em, author-line)
+        #block(above: 0.12in, text(size: 0.68em, fill: rgb("#c9d6ea"), affil-line))
       ],
       if stats.len() > 0 {
         grid(
@@ -223,7 +223,7 @@
         )
       },
       if qr != none {
-        box(fill: white, inset: 0.12in, radius: 6pt, image(qr, width: 3.2in))
+        box(fill: white, inset: 0.12in, radius: 6pt, image(qr, width: 2.5in))
         if qr-caption != none { block(above: 0.1in, text(size: 0.55em, qr-caption)) }
       },
     )

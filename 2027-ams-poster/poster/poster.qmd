@@ -1,7 +1,5 @@
 ---
 title: "Scalable Deep Learning for Satellite Ocean-Color Gap Filling: From Cloud-Hosted Training Data to Model Deployment to Gap-Filled Outputs"
-subtitle: "Synthetic clouds on real observations are the answer key, and the trained model ships as a bundle that fills one date or a whole record."
-poster-kicker: "MIND THE GAP · open-source gap filling for ocean color"
 author:
   - name: Eli Holmes
     affiliations:
@@ -22,18 +20,6 @@ affiliations:
     name: UW Statistics and Mathematics
   - id: amath
     name: UW Applied and Computational Mathematical Sciences
-# Headline numbers: only `settled` rows of the evidence ledger (../NOTES.md):
-# ~1% = row 1, 10x = row 4, 21->4% = row 5.
-poster-stats:
-  - value: "~1"
-    unit: "%"
-    text: "per-day error difference between streamed and in-memory training"
-  - value: "10"
-    unit: "×"
-    text: "training tile ≥ 10× the synthetic-cloud size, or seams appear"
-  - value: "21→4"
-    unit: "%"
-    text: "error cut from neighbor days once synthetic clouds persist in time"
 qr-url: "https://github.com/SAFS-Varanasi-Internship/mindthegap"
 qr: figures/qr_code.svg
 qr-caption: github.com/SAFS-Varanasi-Internship/mindthegap

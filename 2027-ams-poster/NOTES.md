@@ -15,8 +15,11 @@ Decisions (Eli, 2026-12-17):
 - Pipeline figure (F3) = the mindthegap README mermaid flow, redrawn as native Typst stages with
   a "why this step is hard" note beside each. Eli: it shows why the pipeline pieces are hard.
   **Stage 7, Evaluate, is drawn dashed / "in progress"**: Eli said the bottom of the README flow (evaluation) is not done.
-- **Title = the abstract title, verbatim** (Eli: "don't change that"). The one-line subtitle
-  under it carries the take-home message instead, so the title-candidates list below is obsolete.
+- **Header = title, authors, affiliations and a QR code to the mindthegap repo, nothing else**
+  (Eli, 2026-12-17: "doesn't need to be wordy like the example poster"). No kicker, subtitle or
+  headline numbers. The template still supports `subtitle`/`poster-kicker`/`poster-stats`, but they are unused.
+- **Title = the abstract title, verbatim** (Eli: "don't change that"). The title-candidates list below
+  is obsolete.
 - **Include Kaira's split comparison and training-data results** (talk pp. 14–15; Eli: "important").
   They have their own column (Training design). **Leave out DINCAE and the multivariate U-Net.**
 - Framing: **workflow first, evaluation brief.** Most of the area goes to the pipeline, the lessons and deployment. The persistence comparison gets one compact block with its caveats.
@@ -106,7 +109,7 @@ MAE values are held-out synthetic-cloud MAE in log Chl-a unless stated.
 > How it learns + F2. Middle: pipeline stages 1–7 + result box + a 4-line deploy snippet (real
 > API: `load_model_bundle`, `prepare_model_data(mode="gapfill")`, `gapfill_std(time=…)`).
 > Right: Lesson 1 (F5), Lesson 2 (F4), Scale (F6) | Toward global (F8). Bottom band: Not solved yet
-> (the brief comparison with persistence) · Next · Code & refs. Headline numbers: ~1% (ledger 1), 10× (4), 21→4% (5).
+> (the brief comparison with persistence) · Next · Code & refs.
 
 **Title candidates** (obsolete: the abstract title is used verbatim):
 
@@ -235,4 +238,4 @@ Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design i
 4. Can Troy and Kaira supply cached outputs (F4, F8, multivariate), or should we re-run on the hub (check `cat /sys/fs/cgroup/memory.max`)?
 5. To confirm on the poster: the contact email in the footer, funding/acknowledgements, and
    whether to add an AI-use statement (Eli liked Ilhan's).
-6. Headline number "~1%" rests on ledger row 1, whose notebook cells are not yet traced.
+6. The "~1%" (pipeline stage 3 text) rests on ledger row 1, whose notebook cells are not yet traced.
