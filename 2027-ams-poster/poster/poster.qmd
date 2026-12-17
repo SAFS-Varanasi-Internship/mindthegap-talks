@@ -1,29 +1,29 @@
 ---
 title: "Scalable Deep Learning for Satellite Ocean-Color Gap Filling: From Cloud-Hosted Training Data to Model Deployment to Gap-Filled Outputs"
 author:
-  - name: Eli Holmes
-    affiliations:
-      - ref: noaa
-      - ref: safs
   - name: Troy Russo
     affiliations:
       - ref: stat
   - name: Kaira Nair
     affiliations:
       - ref: amath
+  - name: Elizabeth Eli Holmes, PhD
+    affiliations:
+      - ref: noaa
+      - ref: safs
 affiliations:
-  - id: noaa
-    name: NOAA, Seattle, WA
-  - id: safs
-    name: UW School of Aquatic and Fishery Sciences
   - id: stat
     name: UW Statistics and Mathematics
   - id: amath
     name: UW Applied and Computational Mathematical Sciences
+  - id: noaa
+    name: NOAA, Seattle, WA
+  - id: safs
+    name: UW School of Aquatic and Fishery Sciences
 qr-url: "https://github.com/SAFS-Varanasi-Internship/mindthegap"
 qr: figures/qr_code.svg
 qr-caption: github.com/SAFS-Varanasi-Internship/mindthegap
-poster-footer: "AMS 107th Annual Meeting · Denver · Poster, Wed 13 Jan 2027, 3:00–4:30 PM, Hall A · Holmes et al. · [contact email]"
+poster-footer: "AMS 107th Annual Meeting · Denver · Poster, Wed 13 Jan 2027, 3:00–4:30 PM, Hall A · Russo et al. · [contact email]"
 code-base-url: https://github.com/SAFS-Varanasi-Internship/mindthegap-talks/blob/main/2027-ams-poster/poster/
 bibliography: references.bib
 bibliographystyle: american-meteorological-society

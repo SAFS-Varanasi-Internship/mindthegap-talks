@@ -33,7 +33,7 @@ Decisions (Eli, 2026-12-17):
 | Program page | https://ams.confex.com/ams/107ANNUAL/meetingapp.cgi/Paper/497283 |
 | Board | The 106th meeting used 4 ft H × 6 ft W (1.2 × 1.8 m), landscape, Velcro; AMS says sizes vary by meeting and orientation cannot be changed. The 107th page was not found. Proposed print: **42 in H × 68 in W**, 4 columns (~15.5 in each), 32 pt body. |
 | Remote option | AMS uses a "Virtual Poster Slam" (slides/PDF on Zoom) for remote presenters only. Not planned. |
-| Authors | Eli Holmes (NOAA; UW SAFS), Troy Russo (UW Stats & Math), Kaira Nair (UW AMATH) |
+| Authors | Troy Russo (UW Stats & Math), Kaira Nair (UW AMATH), Elizabeth Eli Holmes, PhD (NOAA; UW SAFS). Order set by Eli 2026-12-17; the submitted abstract lists Holmes first. |
 | Who stands at it | Eli |
 | Audience | AMS AI / satellite / ocean sessions: comfortable with remote sensing and ML vocabulary, not with this codebase. |
 | Same abstract | also the UW eScience talk on Jan 21 (`../2027-escience/`). Build the figures once and use them for both. |
