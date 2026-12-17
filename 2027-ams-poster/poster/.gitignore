@@ -3,6 +3,5 @@
 !_extensions/**/*.typ
 data/*.nc
 .quarto/
-poster-layout-*.qmd
-poster-layout-*.pdf
-poster-layout-*.typ
+__pycache__/
+.ipynb_checkpoints/

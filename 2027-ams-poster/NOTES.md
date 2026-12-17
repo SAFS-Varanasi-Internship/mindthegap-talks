@@ -152,8 +152,7 @@ sentence) → F8.
 - **Centerpiece = before/after of the swathy PACE day** (talk "The gaps are orbital swaths" map):
   the before is a PACE L3 day; the after is the same day filled by Troy's global model (he has it).
   Stand-in: talk p. 36 (Rrs 502, not chl-a), redraw both from the PACE Icechunk store with one color scale.
-  Location still open: `layouts/layout-comparison.png` shows A left (current poster.qmd), B center,
-  C right, D a wide band over the first two columns (`layouts/make_layouts.py` regenerates them).
+  Location: **left column** (Eli chose layout A of four mock-ups, 2026-12-17; the mock-ups were deleted).
 - **Cut "Error grows with gap size" (F6).** The abstract's item 4 is now covered only by the tiling lesson (tile ≥ 10× cloud).
 - "The satellite's own pixels are the answer key" became **"An autoencoder learns to fill what is hidden"**
   (talk p. 22 text; U-Net diagram stand-in p. 5). The horizontal cloud-mask strip (p. 39) is gone; the four-panel day (p. 40) stays.
@@ -164,6 +163,25 @@ sentence) → F8.
   3 tiles ≥ 10× cloud (+ streaming ~1%); 4 train the globe one region at a time (global strips moved here);
   5 bundle → filled record (code).
 - Not solved / Next / Code & refs moved from a bottom band into the columns.
+
+## Layout v4 (Eli's feedback, 2026-12-17)
+
+Five columns (widths 16,12,12,12,12), read left to right:
+
+1. Why it matters · Before · After (placeholder) · Code & references
+2. Autoencoder · Hide observed pixels, score only there (four-panel)
+3. Pipeline (7 stages) · Not solved yet · Next
+4. Stage 1 cloud-optimized datacube · Stage 2 data leakage · Stage 2 train/val/test split
+5. Stage 2 training data · Stage 3 tiles · Stage 4 train the globe · Stage 5 bundle → filled record
+
+- **Stage 1 lesson is now "A cloud-optimized datacube"** (was "store the data the way you read it").
+  Message from Eli: chunks need to be reasonable, not optimal; **one day per chunk** matters, and chunks
+  should cover regional tiles, **not the global lat/lon grid**.
+- **NASA token expiry is left out**: that was a bug on our side, not a lesson.
+- `scripts/fig_datacube.py` draws the datacube as a schematic (synthetic field, no project data), in the
+  layered-slice style of an image Eli liked (a note.com blog header, not reusable: someone else's art and
+  only 1240 px). Left: 1 day × regional tile, one chunk highlighted; right: one chunk = global × 3 days.
+- Split-errors figure is the rolling-mean panel only (bottom 52 % of talk p. 14 image), `figures/temp/p14_split_errors_rolling.png`.
 
 ## 5a. The summer talk is the poster's content (Eli, 2026-12-17)
 

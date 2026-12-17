@@ -15,7 +15,8 @@ Rolling session state. Lean on purpose: details live in each event's
 
 ## Decisions Eli made (2026-12-17)
 
-- Poster 42 in H × 68 in W, landscape, 3 columns + a bottom band (assumes a 4 × 6 ft AMS
+- Poster 42 in H × 68 in W, landscape, five columns with the before/after in the left
+  column (layout v4, `2027-ams-poster/NOTES.md`) (assumes a 4 × 6 ft AMS
   board like the 106th meeting's; confirm on the 107th presenter page).
 - Framing: **workflow first, evaluation brief.** The comparison with
   persistence gets one compact block, with its caveats.
