@@ -121,7 +121,8 @@ local function Div(div)
     return out
   end
   if div.classes:includes("section") then
-    return wrap("poster-section", { str_arg(div, "kicker"), str_arg(div, "title") }, div.content)
+    local stage = div.attributes.stage and ('stage: "' .. div.attributes.stage .. '"') or nil
+    return wrap("poster-section", { str_arg(div, "kicker"), str_arg(div, "title"), stage }, div.content)
   end
   if div.classes:includes("panel") then
     return wrap("poster-panel-box", { str_arg(div, "title") }, div.content)
@@ -131,7 +132,8 @@ local function Div(div)
   end
   if div.classes:includes("stage") then
     local status = div.attributes.status and ('status: "' .. div.attributes.status .. '"') or nil
-    return wrap("poster-stage", { str_arg(div, "num"), str_arg(div, "title"), str_arg(div, "tools"), status }, div.content)
+    local num = div.attributes.num and ('num: "' .. div.attributes.num .. '"') or nil
+    return wrap("poster-stage", { num, str_arg(div, "title"), str_arg(div, "tools"), status }, div.content)
   end
   if div.classes:includes("spacer") then
     return pandoc.RawBlock("typst", "#v(1fr)")

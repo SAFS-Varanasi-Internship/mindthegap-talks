@@ -14,6 +14,16 @@
 #let poster-red = rgb("#c0392b")       // "not solved yet" only
 #let poster-background = white
 
+// One color per pipeline stage (Okabe-Ito, colorblind-safe), so each lesson
+// can be matched to the stage whose problem it solves.
+#let stage-colors = (
+  "1": rgb("#56B4E9"), "2": rgb("#E69F00"), "3": rgb("#009E73"), "4": rgb("#D55E00"),
+  "5": rgb("#CC79A7"), "6": rgb("#0072B2"), "7": rgb("#999999"),
+)
+#let stage-color(n) = stage-colors.at(n, default: poster-accent)
+#let stage-badge(n, size: 0.42in) = box(baseline: 20%, circle(radius: size / 2, fill: stage-color(n),
+  align(center + horizon, text(fill: white, weight: "bold", size: size * 0.62, n))))
+
 // ---- inline pieces -------------------------------------------------------
 
 // [text]{.hl}: the highlighted phrase in a claim heading or caption.
@@ -28,20 +38,24 @@
 // ---- blocks --------------------------------------------------------------
 
 // ::: {.section kicker="HOW IT WORKS" title="Claim heading"}
-#let poster-section(kicker: none, title: none, body) = block(
-  width: 100%,
-  breakable: false,
-  below: 0.75in,
-)[
-  #if kicker != none {
-    block(below: 0.12in, text(size: 0.62em, weight: "bold", tracking: 0.12em, fill: poster-accent, upper(kicker)))
-  }
-  #if title != none {
-    block(below: 0.12in, text(size: 1.45em, weight: "bold", fill: poster-primary, title))
-    block(below: 0.3in, line(length: 100%, stroke: 2.5pt + poster-primary))
-  }
-  #body
-]
+#let poster-section(kicker: none, title: none, stage: none, body) = {
+  let rule-color = if stage != none { stage-color(stage) } else { poster-primary }
+  let kick-color = if stage != none { stage-color(stage).darken(25%) } else { poster-accent }
+  block(width: 100%, breakable: false, below: 0.7in)[
+    #if kicker != none or stage != none {
+      block(below: 0.12in)[
+        #if stage != none { stage-badge(stage) ; h(0.15in) }
+        #text(size: 0.62em, weight: "bold", tracking: 0.12em, fill: kick-color,
+          upper(if stage != none and kicker != none [Stage #stage · #kicker] else if stage != none [Stage #stage] else { kicker }))
+      ]
+    }
+    #if title != none {
+      block(below: 0.12in, text(size: 1.45em, weight: "bold", fill: poster-primary, title))
+      block(below: 0.3in, line(length: 100%, stroke: (if stage != none { 6pt } else { 2.5pt }) + rule-color))
+    }
+    #body
+  ]
+}
 
 // ::: {.panel}  pale box ("Why it matters")
 #let poster-panel-box(title: none, body) = block(
@@ -73,7 +87,7 @@
 // One step of the pipeline: what it is on the left, why it is hard on the right.
 #let poster-stage(num: none, title: none, tools: none, status: "done", body) = {
   let dashed = status == "todo"
-  let edge = if dashed { (paint: poster-muted, thickness: 3pt, dash: "dashed") } else { 3pt + poster-primary }
+  let edge = if dashed { (paint: poster-muted, thickness: 3pt, dash: "dashed") } else { (left: 18pt + stage-color(num), rest: 3pt + poster-primary) }
   let head-fill = if dashed { white } else { poster-primary }
   let head-text = if dashed { poster-muted } else { white }
   block(width: 100%, breakable: false, below: 0in)[
@@ -89,7 +103,7 @@
         inset: (x: 0.3in, y: 0.25in),
       )[
         #set text(fill: head-text)
-        #text(size: 1.05em, weight: "bold")[#if num != none [#num. ]#title]
+        #text(size: 1.05em, weight: "bold")[#if num != none { stage-badge(num) ; h(0.15in) }#title]
         #if status == "partial" [ #text(size: 0.7em, fill: rgb("#ffd479"), weight: "bold")[(in progress)]]
         #if status == "todo" [ #text(size: 0.7em, weight: "bold")[(in progress)]]
         #if tools != none { block(above: 0.12in, text(size: 0.72em, tools)) }

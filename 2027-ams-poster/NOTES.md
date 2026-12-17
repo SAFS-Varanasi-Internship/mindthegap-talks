@@ -147,6 +147,24 @@ Column breaks after: "Self-supervised training", "Deploy", "Scale diagnostics".
 If space runs short, cut in this order: scaling-checks table → F5 (keep one
 sentence) → F8.
 
+## Layout v3 (Eli's feedback, 2026-12-17)
+
+- **Centerpiece = before/after of the swathy PACE day** (talk "The gaps are orbital swaths" map):
+  the before is a PACE L3 day; the after is the same day filled by Troy's global model (he has it).
+  Stand-in: talk p. 36 (Rrs 502, not chl-a), redraw both from the PACE Icechunk store with one color scale.
+  Location still open: `layouts/layout-comparison.png` shows A left (current poster.qmd), B center,
+  C right, D a wide band over the first two columns (`layouts/make_layouts.py` regenerates them).
+- **Cut "Error grows with gap size" (F6).** The abstract's item 4 is now covered only by the tiling lesson (tile ≥ 10× cloud).
+- "The satellite's own pixels are the answer key" became **"An autoencoder learns to fill what is hidden"**
+  (talk p. 22 text; U-Net diagram stand-in p. 5). The horizontal cloud-mask strip (p. 39) is gone; the four-panel day (p. 40) stays.
+- Pipeline stages renamed: **2 = Data splitting & synthetic clouds**, **3 = Batch generation**. Each stage now
+  has **one big-picture line**; details moved to the lessons.
+- **Lessons are tied to stages** by a colored, numbered badge (Okabe-Ito colors per stage) and a kicker
+  "STAGE n · …": 1 store the data the way you read it; 2 data leakage (defined), split, training data;
+  3 tiles ≥ 10× cloud (+ streaming ~1%); 4 train the globe one region at a time (global strips moved here);
+  5 bundle → filled record (code).
+- Not solved / Next / Code & refs moved from a bottom band into the columns.
+
 ## 5a. The summer talk is the poster's content (Eli, 2026-12-17)
 
 Eli: the 2026-Summer talk (`../2026-Summer/Varanasi Internship Presentation Summer 2026 (1).pdf`,

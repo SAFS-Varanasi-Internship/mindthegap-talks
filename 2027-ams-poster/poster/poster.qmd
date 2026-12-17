@@ -33,181 +33,181 @@ format: poster-typst
 ---
 
 <!--
-SKETCH (2026-12-17). Figures marked TEMP are stand-ins cut from the 2026
-summer talk PDF (figures/temp/, low resolution); each must be redrawn from a
-script before printing. Gray boxes are figures with no stand-in yet.
-Every number must have a ledger row in ../NOTES.md. Design A: see AGENTS.md.
+SKETCH v3 (2026-12-17). Five columns: (1) context + the before/after
+centerpiece + status; (2) how the autoencoder learns; (3) the pipeline;
+(4)-(5) lessons, each tagged with the color and number of the pipeline stage
+whose problem it solves. Figures tagged TEMP are low-res stand-ins from the
+2026 summer talk. Every number must have a ledger row in ../NOTES.md.
 -->
 
-:::: {.row widths="14,22,15,15"}
+:::: {.row widths="16,12,12,12,12" gutter="0.8in"}
 
 ::: {.col}
 
 ::: {.panel title="Why it matters"}
-Daily chlorophyll-a maps from ocean-color satellites such as PACE [@werdell2019pace] are mostly empty: clouds and orbital swaths hide much of the ocean each day.
+Daily chlorophyll-a maps from ocean-color satellites such as PACE [@werdell2019pace] are mostly empty: orbital swaths and clouds hide much of the ocean each day.
 
-Gap-filling models exist, but training one on a **large, cloud-hosted record** and then **applying it back to that record** is where most of the work is. We use a **U-Net** [@ronneberger2015unet] because filling a gap depends on the spatial context around it.
+Gap-filling models exist, but training one on a **large, cloud-hosted record** and then **applying it back to that record** is where most of the work is.
 :::
 
-**One global model fills [the whole ocean]{.hl}**
+::: {.section kicker="PACE chlorophyll-a, one day" title="Before: [orbital swaths and clouds]{.hl}"}
+![](figures/temp/p36_pace_swaths_rrs502.png){width="100%"}
 
-:::: {.row widths="1,1" gutter="0.3in"}
-::: {.col}
-![](figures/temp/p03_global_strip1.png){height="5.2in"}
-:::
-::: {.col}
-![](figures/temp/p13_global_strip7.png){height="5.2in"}
-:::
-::::
-
-[PACE observed (white = no data) vs filled, 2024-09-04: Pacific and Indonesia strips of one global model trained region by region on AWS GPUs. Visual check only; not yet scored.]{.note} [TEMP · talk pp. 3, 13]{.temp}
-
-::: {.section kicker="How it learns" title="The satellite's own pixels are [the answer key]{.hl}"}
-![Real PACE gaps are huge orbital swaths, so we train on smaller [synthetic clouds]{.hl}.](figures/temp/p39_cloud_masks.png){width="100%"}
-
-[observed chl · real PACE gaps 52% · shape-filtered 13% · synthetic clouds 40%]{.note} [TEMP · talk p. 39]{.temp}
-
-![Hide observed pixels, predict them, score only there.](figures/temp/p40_pace_fourpanel.png){width="80%"}
-
-[observed · flags (land/cloud, hidden, observed) · U-Net prediction · observed − predicted. PACE, 2025-11-10.]{.note} [TEMP · talk p. 40]{.temp}
-
-No gap-free product is needed: the record to be filled is also the training set.
+[TEMP · talk p. 36 (Rrs 502, not chl-a); redraw from the PACE Icechunk store]{.temp}
 :::
 
-:::
-
-::: {.col}
-
-::: {.section kicker="The workflow" title="Every step of the pipeline is [hard in its own way]{.hl}"}
-
-::: {.stage num="1" title="Data access" tools="PACE L3 chl-a as a virtual Icechunk store on S3 · xarray · Dask"}
-- **Bigger than memory**, and every read pulls whole chunks: store chunked the way it is read (rechunk verified byte-identical).
-- NASA S3 credentials **expire after about an hour**; long training jobs must renew them or cache.
-:::
-
-::: {.stage num="2" title="Batch generation" tools="split · standardize · flags · synthetic clouds · xbatcher"}
-- Synthetic clouds must **persist in time**, or the model copies the hidden pixel from the next day.
-- Land must come from the product flag, not from "missing all week", or persistent cloud becomes land.
-- One set of global statistics, so every patch is standardized the same way.
-:::
-
-::: {.stage num="3" title="Generated batches" tools="lazy patches, one batch in RAM"}
-- Memory stays **flat as the region grows**; streamed and in-memory training agree within ~1% per day.
-:::
-
-::: {.stage num="4" title="Train" tools="Keras U-Net · Hub GPU or AWS GPUs via SkyPilot"}
-- A GPU fits one image up to **~1000 px per side**; the globe is trained **region by region**.
-- Checkpoint and resume, because long cloud jobs fail slowly.
-:::
-
-::: {.stage num="5" title="Package" tools="model bundle: model.keras · options.json · make_dataset.py · metrics · model card"}
-- The inputs must be **rebuilt exactly** at prediction time: channel order, standardization, flags.
-- One missed step (relabeling real gaps as "to estimate") and the model fills nothing.
-:::
-
-::: {.stage num="6" title="Gap-fill" tools="load_model_bundle → prepare_model_data(mode=&quot;gapfill&quot;)"}
-- Overlapping tiles blended with a Hann window; longitude wrapped at the date line.
-:::
-
-::: {.result}
-One bundle fills **one date, a user-defined region, or the entire satellite record**.
-:::
-
-::: {.stage num="7" title="Evaluate" tools="synthetic-cloud scores · persistence · climatology · science review" status="todo"}
-- Synthetic-cloud scores against persistence are in hand; climatology baselines and a science review are not done.
-:::
-
-:::
-
-::: {.section kicker="Deploy" title="From bundle to [filled record]{.hl} in four lines"}
-```python
-import mindthegap as mtg
-model, options = mtg.load_model_bundle("my-bundle/")   # local or Hugging Face
-ds_std = mtg.prepare_model_data(ds, options, mode="gapfill")
-filled = mtg.gapfill_std(ds_std, model, options, time=slice("2024-03", "2025-12"))
-```
-[`time` takes one date, a list, or a slice; omit it to fill every frame. Output is in standardized units; converting back to chl-a units is in progress.]{.note}
-:::
-
-:::
-
-::: {.col}
-
-::: {.section kicker="Lesson 1 · synthetic clouds" title="Fake clouds must [move like real clouds]{.hl}"}
-![Neighbor days cut error 21% with independent clouds, [only 4% once clouds persist]{.hl}.](figures/temp/p10_temporal_leak.png){width="85%"}
-
-[Independent clouds let the model copy a hidden pixel from the next day. PACE, Arabian Sea; one seed.]{.note} [TEMP · talk p. 10 · redraw from Troy's results]{.temp}
-:::
-
-::: {.section kicker="Lesson 2 · tiling" title="Train on tiles [at least 10× the cloud size]{.hl}"}
-![Seams appear at 88 and 112 px tiles; [128 px and whole-frame are clean]{.hl}.](figures/temp/p37_tile_sweep.png){width="100%"}
-
-[Fills by training tile size, Oman upwelling, Copernicus 4 km; the same threshold holds at 25 km.]{.note} [TEMP · talk p. 37]{.temp}
-:::
-
-::: {.section kicker="Scale · abstract item 4" title="Error grows [with gap size]{.hl}"}
-::: {.placeholder height="4in"}
-**F6** · Held-out error vs synthetic-cloud size: U-Net, persistence, nearest neighbor.
-*Numbers in `loss_fix_update.md`; single runs, to be re-run with seeds (ask Troy).*
+::: {.section title="After: [every ocean pixel filled]{.hl}"}
+::: {.placeholder height="7.6in"}
+**AFTER** · the same PACE day filled by the global U-Net.
+*From Troy (global model). Same projection and color scale as the before panel.*
 :::
 :::
 
-
-:::
-
-::: {.col}
-
-::: {.section kicker="Training design" title="A fair split, and [enough years of data]{.hl}"}
-![Three ways to split one record into train, validation and test.](figures/temp/p14_split_schemes.png){width="85%"}
-
-![On unseen years (2021–22), the [random-day split scored best]{.hl}; all splits beat persistence (gray).](figures/temp/p14_split_errors.png){width="92%"}
-
-[TEMP · talk p. 14 · Kaira; dataset and region to confirm]{.temp}
-
-![The same 365 training days, drawn from 1, 3, 5 or 7 years: [one year is not enough]{.hl}.](figures/temp/p15_training_years.png){width="92%"}
-
-[15-day rolling error on 2021–22. TEMP · talk p. 15 · Kaira; reading of the plot to confirm]{.temp}
-:::
-
-
-:::
-
-::::
-
-::: {.spacer}
+::: {.status color="red" title="Not solved yet"}
+- **Coast:** the model smooths sharp coastal blooms; persistence (yesterday's value) does better there.
+- **Daily data:** roughly tied with persistence overall; ahead in open water and on 3-day composites.
+- **Large gaps:** broad structure is the hard part.
 :::
 
 ```{=typst}
-#block(below: 0.4in, line(length: 100%, stroke: 2.5pt + poster-primary))
+#v(0.35in)
 ```
 
-:::: {.row widths="1,1,1" gutter="1.2in"}
-
-::: {.col}
-::: {.status color="red" title="Not solved yet"}
-- **Coast:** the model smooths sharp coastal blooms; yesterday's value (persistence) does better there (log chl-a MAE ~0.40 vs 0.32, Arabian Sea, single runs).
-- **Daily data overall:** roughly tied with persistence (0.205 vs 0.196); ahead in open water and on 3-day composites.
-- **Large gaps:** broad structure is the hard part.
-:::
-:::
-
-::: {.col}
 ::: {.status color="blue" title="Next"}
-- **Multiscale loss** that scores the fill at 1×, 4× and 16× pooling, for broad structure.
-- **Climatology baseline** inside large gaps, where persistence has no value to copy.
+- **Multiscale loss** to reward broad structure.
+- **Climatology baseline** inside large gaps.
 - **PACE orbital-swath flag** to separate swaths from clouds.
 :::
+
 :::
 
 ::: {.col}
-::: {.status color="gray" title="Code, data & references"}
+
+::: {.section kicker="How it learns" title="An autoencoder learns to [fill what is hidden]{.hl}"}
+![](figures/temp/p05_unet_diagram.png){width="100%"}
+
+[TEMP · talk p. 5 · redraw without the logo]{.temp}
+
+- **An autoencoder** squeezes a map through a bottleneck and rebuilds it: the encoder keeps the large-scale pattern, the decoder restores full resolution.
+- **Give it a gappy map and ask for the complete one**, and it learns to fill gaps.
+- **A U-Net** [@ronneberger2015unet] adds skip connections that keep coastlines and fronts sharp.
+- **Self-supervised:** we hide pixels the satellite *did* observe, so its own data is the answer key; no gap-free product is needed.
+:::
+
+::: {.section title="Hide observed pixels, predict them, [score only there]{.hl}"}
+![](figures/temp/p40_pace_fourpanel.png){width="100%"}
+
+[observed · flags (land/cloud, hidden, observed) · U-Net prediction · observed − predicted. PACE, Arabian Sea, 2025-11-10.]{.note} [TEMP · talk p. 40]{.temp}
+:::
+
+::: {.status color="gray" title="Code & references"}
 Code, notebooks and model bundles: **github.com/SAFS-Varanasi-Internship/mindthegap** (QR, top right).
 
 ::: {#refs}
 :::
-
-[Funding and acknowledgements: to confirm. AI-use statement: to confirm.]{.note}
+[Funding, acknowledgements, AI-use statement: to confirm.]{.note}
 :::
+
+:::
+
+::: {.col}
+
+::: {.section kicker="The workflow" title="A pipeline in [seven stages]{.hl}"}
+
+::: {.stage num="1" title="Data access" tools="PACE L3 · virtual Icechunk on S3 · xarray · Dask"}
+The record is far bigger than memory and lives in the cloud.
+:::
+
+::: {.stage num="2" title="Data splitting & synthetic clouds" tools="train / validation / test · synthetic clouds"}
+No gap-free truth exists, so the test must be built from the data without leaking the answer.
+:::
+
+::: {.stage num="3" title="Batch generation" tools="xbatcher · lazy patches"}
+Patches are cut and standardized on the fly, one batch in memory at a time.
+:::
+
+::: {.stage num="4" title="Train" tools="Keras U-Net · AWS GPUs via SkyPilot"}
+A GPU holds one image of about 1000 px per side; the globe does not fit.
+:::
+
+::: {.stage num="5" title="Package" tools="model bundle"}
+The model travels with everything needed to rebuild its inputs.
+:::
+
+::: {.stage num="6" title="Gap-fill" tools="one date · a region · the full record"}
+Apply the model back to the record it learned from.
+:::
+
+::: {.stage num="7" title="Evaluate" tools="persistence · climatology · review" status="todo"}
+Synthetic-cloud scores are in hand; baselines and review are not done.
+:::
+
+:::
+
+::: {.section stage="1" kicker="Data access" title="Store the data [the way you read it]{.hl}"}
+- A read pulls whole chunks, so we rechunked by space (one day, small tiles): one patch, one chunk. Verified byte-identical; PACE already ships this way.
+- Cloud credentials expire after about an hour, so each region is cached to local disk once.
+:::
+
+::: {.section stage="5" kicker="Package & gap-fill" title="From bundle to [filled record]{.hl}"}
+```python
+model, options = mtg.load_model_bundle("bundle/")
+ds = mtg.prepare_model_data(ds, options,
+                            mode="gapfill")
+filled = mtg.gapfill_std(ds, model, options,
+                         time="2024-09-04")
+```
+[The bundle records channel order, standardization and flags, so prediction rebuilds the training inputs exactly. `time` also takes a list, a slice, or nothing (the whole record).]{.note}
+:::
+
+:::
+
+::: {.col}
+
+::: {.section stage="2" kicker="Synthetic clouds" title="Fake clouds must [move like real clouds]{.hl}"}
+**Data leakage:** information about the answer reaches the model through its inputs, so the test score looks better than real-world skill.
+
+![Neighbor days cut error 21% with independent clouds, [only 4% once clouds persist]{.hl}.](figures/temp/p10_temporal_leak.png){width="95%"}
+
+[Clouds drawn fresh each day left a hidden pixel visible the next day, and the model copied it. PACE, Arabian Sea; one seed.]{.note} [TEMP · talk p. 10]{.temp}
+:::
+
+::: {.section stage="2" kicker="Data splitting" title="Which [train / validation / test split]{.hl}?"}
+![](figures/temp/p14_split_schemes.png){width="100%"}
+
+![On unseen years (2021–22), the [random-day split scored best]{.hl}; all splits beat persistence (gray).](figures/temp/p14_split_errors.png){width="100%"}
+
+[TEMP · talk p. 14 · Kaira; dataset and region to confirm]{.temp}
+:::
+
+:::
+
+::: {.col}
+
+::: {.section stage="2" kicker="Training data" title="How much [training data]{.hl}?"}
+![The same 365 training days, drawn from 1, 3, 5 or 7 years: [one year is not enough]{.hl}.](figures/temp/p15_training_years.png){width="100%"}
+
+[15-day rolling error on 2021–22. TEMP · talk p. 15 · Kaira; reading of the plot to confirm]{.temp}
+:::
+
+::: {.section stage="3" kicker="Batch generation" title="Tiles [at least 10× the cloud size]{.hl}"}
+![Seams at 88 and 112 px tiles; [128 px and whole-frame are clean]{.hl}.](figures/temp/p37_tile_sweep.png){width="100%"}
+
+[Oman upwelling, Copernicus 4 km; the same threshold holds at 25 km. Streaming kept memory flat: streamed and in-memory training agree within ~1%.]{.note} [TEMP · talk p. 37]{.temp}
+:::
+
+::: {.section stage="4" kicker="Train" title="Train the globe [one region at a time]{.hl}"}
+:::: {.row widths="1,1" gutter="0.25in"}
+::: {.col}
+![](figures/temp/p03_global_strip1.png){width="100%"}
+:::
+::: {.col}
+![](figures/temp/p13_global_strip7.png){width="100%"}
+:::
+::::
+[One global model, trained region by region on AWS GPUs: Pacific and Indonesia strips, observed vs filled, 2024-09-04. Visual check only.]{.note} [TEMP · talk pp. 3, 13]{.temp}
+:::
+
 :::
 
 ::::
