@@ -114,3 +114,17 @@ Yes, Troy Russo, UW Departments of Statistics and Mathematics, is correct.
 
 Thanks,
 Troy
+
+---
+
+## Follow-up (2026-12-18): what is missing from the poster?
+
+Eli asked Troy whether the poster leaves out anything important he had to solve.
+His answer, verbatim:
+
+* the artifacts was a big piece
+* mention why you would tile? Won't fit into memory otherwise, but that leads to weird artifacts.  GPU & RAM
+* tried different tiling designs: overlapping, random tiles, regular. But ratio of tile size to cloud size was the key
+* clouds: size somewhat motivated by real clouds. Auto-correlation was big but also made it harder to train when there were prev/next days.
+* persistence as a metric = using the pixel value observed the previous day. Might have used next day (check). It was hard, or impossible, to beat persistence however... often able to meet persistence.
+* for the global fit, daily data. 4 days before and 4 days after in the explanatory model.

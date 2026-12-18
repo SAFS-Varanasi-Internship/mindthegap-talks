@@ -330,6 +330,36 @@ changed yet; these are the consequences to act on.
   Face), per-seed files, leak result files + chart script, swath date, his
   before/after pick. Kaira's list and Eli's list are unanswered.
 
+## Troy's follow-up (2026-12-18): what the poster is missing
+
+Verbatim: `answers-troy.md`, "Follow-up". Checked against `poster/poster.qmd`; the poster
+has not been changed.
+
+| Troy's point | On the poster now | Gap |
+|---|---|---|
+| Tiling artifacts were a big piece | Stage-3 block "Tiles at least 10× the cloud size", seam figure | Covered, but the block never says *artifact* or why it matters |
+| Why tile: GPU and RAM, and that causes the artifacts | Stage 3 "one batch in memory"; stage 4 "a GPU holds ~1000 px" | The cause → effect chain (memory forces tiles → tiles leave seams → fix by tile/cloud ratio) is not stated in one place |
+| Tried overlapping, random and regular tiles; the tile/cloud ratio was the key | Not mentioned (ledger row 3 is tentative and pre-loss-change) | One qualitative sentence would do; no numbers needed |
+| Cloud size loosely based on real clouds; temporal autocorrelation mattered but made training with prev/next days harder | Stage-2 leakage block, schematic figure | The 21% → 4% leak result (ledger row 5) is not on the poster. Ask what "motivated by real clouds" means (measured or eyeballed?); the settings are σ ≈ 6 px, coverage 40% |
+| Persistence = previous day's value at the pixel; maybe next day (check). Hard or impossible to beat; often matched | "Not solved yet": persistence = yesterday's value; "roughly tied … ahead in open water and on 3-day composites" | See below |
+| Global fit: daily data, 4 days before and 4 after | Global block says neither | Add "daily, ±4 days" (confirmed in `options.json`, `n_temporal_lags: 4`) |
+
+Persistence needs checking before the poster states it:
+
+- **Definition.** Troy and `ablation_report.md` say *yesterday's* observed pixel. `AGENTS.md`
+  says "the previous real observation at the same pixel" (the last valid day, however far
+  back). These differ; the gap-size problem (ledger row 7: persistence scored only where
+  yesterday exists) shows the yesterday-only version was used. Fix `AGENTS.md` once Eli
+  confirms. Troy's "might have used next day" needs checking in the code: a next-day
+  persistence would be a different and easier baseline.
+- **Tone.** Troy: "hard, or impossible, to beat … often able to meet". The poster's "ahead in
+  open water" rests on one run (0.180 vs 0.191), and the 3-day result is against a weaker,
+  3-day-old baseline (`ablation_report.md`). Troy's framing argues for softer wording.
+- **Conflict with Kaira's block.** The split figure's caption says "all splits beat
+  persistence"; `copernicus_writeup.md` says the U-Net does not beat persistence on that
+  dataset when scored per pixel. Different datasets, losses or scoring, probably; ask Eli
+  which holds before both appear on one poster.
+
 ## Open questions
 
 Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design is undecided: Eli posted design ideas during AGU (Dec 7–11); location to be confirmed.
