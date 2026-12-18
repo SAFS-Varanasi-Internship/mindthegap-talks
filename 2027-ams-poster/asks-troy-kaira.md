@@ -79,6 +79,24 @@ uncommitted edits to `data.py` and `viz.py`.
   from a 10-year pool and printed only 500 d 0.226, 1000 d 0.216, 1500 d 0.207. **The 1/3/5/7-year
   figure on p. 15 has no surviving code or output**; only the design can be inferred.
 
+**`ds_std_fast.zarr` is the one data file needed (checked 2026-12-18).** It holds 2010–2022
+(4748 days, 917 MB, 13 channels + `CHL`), written in cell 21 from the same
+`build_standardized_lazy(ds_cropped, …, 2015, 3, standardize_chl=True)` call. Compared
+value by value, it is **identical** (max difference 0.0, fake-cloud flags included) to the
+arrays the split models were actually trained and scored on: `X_all.npy`/`y_all.npy`
+(2015–2019; the splits use the first 730 days, 2015-01-01 → 2016-12-30) and
+`X_new.npy`/`y_new.npy` (2021–22). The day-count sweeps (cells 14–24) read the Zarr directly.
+
+- Channel order the models expect (the build order, **not** the Zarr's stored alphabetical
+  order): `u_wind, v_wind, sst, air_temp, sin_time, cos_time, masked_CHL, prev_day_CHL,
+  next_day-CHL, land_flag, real_cloud_flag, valid_CHL_flag, fake_cloud_flag`; NaN → 0.
+- The three split models (`runs/{contiguous,blocked,random_days}.keras`, Jul 28) are
+  **Chl-only: 9 channels**, i.e. the list above without the first four (`X2[..., 4:]`).
+  The `contiguous_val{end,mid,first}` models (Jul 22) take all 13.
+- So reproducing p. 14 needs: the Zarr + those three models + `runs/*_idx.npz`, and
+  persistence scored Troy's way (Eli, 2026-12-18: only where yesterday exists, U-Net on the
+  same pixels).
+
 **Problems to raise with Kaira and Eli before any of this goes on the poster:**
 
 1. **Persistence is scored differently from Troy's.** Inputs go through `np.nan_to_num`, so
