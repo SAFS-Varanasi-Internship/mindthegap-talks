@@ -2,7 +2,8 @@
 
 A memory aid for Eli, traced 2026-12-17 from `~/mindthegap` `origin/troy-branch`
 @ `6b8d7b7` (recipes, notebooks) and `origin/main` @ `4969cfb` (package). It is a
-reading of the code, not of run logs.
+reading of the code, plus (2026-12-18) Troy's answers, the `example-windows-setup/README.md`
+run log and the files in his public Hugging Face bucket.
 
 ## Short answer
 
@@ -36,7 +37,7 @@ flowchart TD
   DDc --> PREP
 
   N7 --> PREP
-  CL --> PREP["prepare_model_data<br/>log CHL, standardize (frozen stats),<br/>± lag-day channels, geo channels,<br/>synthetic clouds = training targets<br/>(still lazy)"]
+  CL --> PREP["prepare_model_data<br/>log CHL, optional standardization<br/>(off in the global run),<br/>± lag-day channels, geo channels,<br/>synthetic clouds = training targets<br/>(still lazy)"]
   PREP --> XB["xbatcher tiles → tf.data generator<br/>streamed batch by batch"]
   XB --> GPU["U-Net fit on GPU"]
   GPU --> OUT["outputs/: model .keras + options.json + PNGs<br/>→ hf buckets sync to Troy's HF bucket"]
@@ -56,21 +57,22 @@ flowchart TD
   W --> L["earthaccess login (new token per strip)<br/>demo_data('pace', strip box)"]
   L --> RC["cache_locally → region_cache.zarr (~0.2 GB)"]
   RC --> FIRST{"options.json exists?"}
-  FIRST -->|"no: very first strip<br/>(strip 1, lon −180…−135)"| SEED["seed + FREEZE standardization,<br/>tile size, channels, split<br/>→ options.json"]
+  FIRST -->|"no: very first strip<br/>(strip 1, lon −180…−135)"| SEED["seed + FREEZE tile size, channels,<br/>split, (standardization: off)<br/>→ options.json"]
   FIRST -->|"yes"| LOAD["load frozen options.json<br/>+ running model .keras (weights + Adam)"]
   SEED --> FIT["fit 1 epoch on this strip"]
   LOAD --> FIT
   FIT --> SAVE["save pace_global_region.keras<br/>delete region_cache.zarr"]
   SAVE --> LOOP
-  SAVE -.-> EV["eval_region.py (CPU, inference only)<br/>strips 1, 4, 7 × 3 dates<br/>each strip: cache → eval_strip.zarr → gap-fill → PNG → delete"]
+  SAVE -.-> EV["eval_region.py (inference only, but on an A10G:<br/>the pixi env is CUDA-only)<br/>strips 1, 4, 7 × 3 dates<br/>each strip: cache → eval_strip.zarr → gap-fill → PNG → delete"]
 ```
 
 - The model and the cross-strip state live on **disk**, not in memory: one running
   `pace_global_region.keras` plus a frozen `pace_global_region.options.json`.
 - The picture on talk p. 13 (and p. 3) is an `eval_region.py` output,
   `eval_strip7_<date>.png`: strip 7 = lon 90…135 °E (Maritime Continent and Australia),
-  observed vs gap-filled, plotted in **standardized** units (hence Troy's note to redraw
-  in Chl). The code comment calls strip index 6 "45..90 (Indian/Arabian Sea)"; the
+  observed vs gap-filled, date 2024-09-04 (`eval_strip7_2024-09-04.png` in the bucket).
+  Troy called the units "standardized", but the run applied no standardization, so the
+  colour scale is ln(Chl), mg m⁻³ (see "What the bucket shows"). Redraw in Chl. The code comment calls strip index 6 "45..90 (Indian/Arabian Sea)"; the
   arithmetic gives 90…135, which matches the map.
 - Evaluation also goes strip by strip because a whole-globe gap-fill would rebuild the
   same cube that ran out of memory.
@@ -92,8 +94,10 @@ Details:
   The split is chosen once, on strip 1, and its dates are saved in `options.json`
   (`split.train_dates`, `split.val_dates`), so every strip uses the **same days**. The year
   has 366 days (2024-03-01 → 2025-03-01); 278 + 69 = 347, so 19 days are in neither set.
-  Troy does not know why (2026-12-18). Guesses, not checked: the lag-window edges (4 days
-  at each end have no full window) or the random sampler's minimum day spacing.
+  Troy did not know why; `options.json` mostly explains it: the data start 2024-03-05
+  (the first 4 days lack a full lag window), `split.n_days` is 348 (so about 14 more days
+  are absent from the data, not checked whether these are PACE outages), and 0.8 × 348 =
+  278.4 rounds down, losing one more.
 - No test set was defined, and the model was never compared with persistence, so for now
   it shows "it scales", not "it works better" (Troy's answer 7). **But a test period
   exists:** PACE has about two years of data and training used only the first year
@@ -109,14 +113,87 @@ Details:
 - Poster wording: "8 passes over the globe, one 45° strip at a time (64 one-strip epochs)",
   not "64 epochs".
 
+## How the global run was launched (SkyPilot)
+
+Source: `~/mindthegap/example-windows-setup/` on `troy-branch` (README section 6 is the run
+log; `pixi.toml` holds the tasks; `recipes/*.yaml` the SkyPilot jobs).
+
+```mermaid
+flowchart TD
+  LAP["Troy's laptop, pixi env 'default' (sky CLI)<br/>pixi run remote-region-train<br/>= sky jobs launch recipes/region_train.yaml --env-file .env"]
+  ENV[".env: HF_TOKEN, HF_BUCKET,<br/>EARTHDATA_USERNAME/PASSWORD,<br/>SKYPILOT_API_* (CloudBank SkyPilot server)"]
+  ENV --> LAP
+  LAP --> VM["SkyPilot managed job: AWS us-west-2,<br/>1 × A10G, 32+ GB RAM, on-demand, autostop"]
+  VM --> SET["setup: install pixi → pixi install -e runtime<br/>→ pip install mindthegap from GitHub main (as of launch)"]
+  SET --> RUN["run: pixi run -e runtime region-train-workflow<br/>= region-train (region_train.py, 8 × 8 strip fits)<br/>→ sync-outputs (hf buckets sync outputs → bucket)"]
+  RUN --> B["HF bucket TroyRusso/varanasi/outputs/<br/>pace_global_region.keras / .options.json / .pass"]
+  B --> EV["pixi run remote-eval-region → eval_region.yaml (A10G)<br/>→ eval_strip*.png → bucket"]
+```
+
+Runs recorded in the README:
+
+| Job | What | Machine | Time | Result |
+|---|---|---|---|---|
+| 306 | Indo-Pacific, streamed from S3 | T4 | crashed at 1h04 | `ExpiredToken`; the reason caching was added |
+| 307 | Indo-Pacific `[-45, 30, 20, 180]`, cached | A10G | 5h12m, 50 epochs (6 tiles of 128 × 1600, 192 steps/epoch, ~7.4 min/epoch) | succeeded; model later overwritten by the Sep 4 test |
+| — | Whole globe in one go (`train.py`) | L40S | — | host RAM ran out building the channel cube, before training |
+| **322** | **Global, region by region** | **A10G** | **~4h20m, all 8 passes** | **succeeded: the model in the bucket** |
+| 324 | Per-strip evaluation images | A10G | — | the 9 `eval_strip*.png` |
+
+- README: "checked visually only; gap-fill skill against persistence was not measured", and
+  "Nothing has been run since" (Sep 2026).
+- **Why the token expires:** the package fetches the NASA S3 credential once
+  (`earthaccess.get_s3_credentials`) and hands it to Icechunk as fixed values, so it is never
+  renewed. Caching works around that. Whether streaming would be fast enough with a
+  renewing token "was never measured" (README). A candidate lesson or next step.
+- `eval_region.py` says it runs on CPU, but the pixi `runtime` env is CUDA-only and will not
+  install without a GPU, so job 324 used an A10G. Redrawing on this hub would use the hub's
+  Python, not pixi.
+- Launching needs a sign-in to the CloudBank SkyPilot server, which now requires GitHub and
+  does not yet include Troy (his note, 2026-12-17).
+
+## What the bucket shows (checked 2026-12-18)
+
+`hf://buckets/TroyRusso/varanasi` is **public** (51 files, ~120 MB, last change 2026-09-09).
+It is a bucket, not a model repo: there are no Hugging Face model repos under Troy or the org.
+Listing: `https://huggingface.co/api/buckets/TroyRusso/varanasi/tree?recursive=true`; files
+download from `https://huggingface.co/buckets/TroyRusso/varanasi/resolve/outputs/<file>`.
+
+| Files | What |
+|---|---|
+| `pace_global_region.keras` (26 MB), `.options.json`, `.pass` (= `8`) | the global model, Sep 9, all 8 passes done |
+| `eval_strip{1,4,7}_{2024-05-03,2024-09-04,2025-01-05}.png` | the 9 strip images; the talk picture is strip 7, 2024-09-04 |
+| `gapfill_2024-03-15` … `gapfill_2025-02-15` (12, Sep 3) | the finished Indo-Pacific model's 12 monthly images (Troy: still good) |
+| six `gapfill_*` from Sep 4 (03-09, 05-08, 07-08, 09-02, 10-31, 12-27) | overwritten by the 3-epoch test, as Troy said |
+| `pace-unet-bundle/` (model, options, metrics, README), `pace_checkpoint.*`, `region_model.keras` (Sep 4) | the 3-epoch Indo-Pacific test (`epochs_run: 3`, val fake-cloud MAE 0.221). **The one published bundle is this test, not a model to cite.** The finished Indo-Pacific model is gone. |
+
+From `pace_global_region.options.json`:
+
+- **Grid 0.1° (~11 km)**: bounds −69.95 … 69.95 °N, strip 1 −179.95 … −135.25 °E
+  (1400 rows × ~450 columns per strip). Not 4 km.
+- **No standardization**: every mean 0, std 1, `applied: False`; `std_target: False`. The
+  only transform is the natural log. Model inputs/outputs and the strip images are ln(Chl);
+  `exp` gives mg m⁻³.
+- Tiles 1400 × 152 px (full strip height), overlap 16, batch 8, lr 0.001, Adam.
+- Loss `mse`, target `full_target` (see "Things to check").
+- Synthetic clouds: `synthetic_bank`, 40% coverage, `cloud_blob_sigma` 6, `cloud_time_sigma` 2.
+- 18 input channels: observed CHL, ±4 lag days, day of year (sin, cos), x/y/z position, four
+  flags (estimate, unavailable, observed, land).
+- Split: 278 train / 69 val dates listed in full; data 2024-03-05 → 2025-03-01; seed 2111857177.
+
+Since the bucket is public, the global model can be pulled to this hub (us-west-2, so PACE
+reads work) to redraw the strips in Chl or to score the untouched second year against
+persistence, strip by strip. Not done yet.
+
 ## Things to check (not resolved)
 
-- **Standardization and tile size come from strip 1 only** (the central Pacific),
-  then are reused for all strips. Fine as an engineering shortcut, but worth knowing if
-  someone asks why the global stats look the way they do.
-- **Resolution.** `_load_pace` on `main` opens group `daily/0p1deg` (0.1°, ~11 km).
-  Ledger row 10 says "global 4 km". The VMs pip-install `main` at launch, so the run used
-  whatever `main` was in September; confirm with Troy or from `options.json`.
+- **Tile size and split come from strip 1 only** (the central Pacific), then are reused
+  for all strips. (Standardization would have too, but it was off.)
+- **Resolution: settled, 0.1° (~11 km).** Ledger row 10 in `NOTES.md` still says "global
+  4 km" and needs correcting.
+- **Loss.** `options.json` says `fit.loss: mse` on `full_target`, which looks like the old
+  full-field loss rather than the hidden-pixel loss; not confirmed in the code.
+- **Which ~14 days are absent** from the 2024-03-05 → 2025-03-01 PACE record.
 - **Seams.** Training is per strip, but prediction is also per strip, so "no seams" in a
   single-strip image says nothing about strip edges. A cross-strip map would be needed to
   show that.
