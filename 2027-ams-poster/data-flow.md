@@ -75,6 +75,35 @@ flowchart TD
 - Evaluation also goes strip by strip because a whole-globe gap-fill would rebuild the
   same cube that ran out of memory.
 
+## Global model training schedule (confirmed by Troy, 2026-12-18)
+
+Troy's description, checked against `region_train.py` and `train_one_strip.py`:
+
+1. Read strip 1 from PACE (S3, through the virtual Icechunk store), cache it to a local
+   Zarr, train **one epoch** on it, save the model, delete the cache.
+2. Do the same for strip 2, then 3 and so on to strip 8, continuing from the saved model.
+3. That is one pass over the globe. Start again at strip 1 (re-read and re-cached,
+   since nothing is kept between strips) and repeat: **8 passes × 8 strips = 64
+   one-strip epochs**, i.e. 8 epochs over the globe.
+
+Details:
+
+- **Split: 278 training days, 69 validation days (80/20, random), per strip** (Troy).
+  The split is chosen once, on strip 1, and its dates are saved in `options.json`
+  (`split.train_dates`, `split.val_dates`), so every strip uses the **same days**. The year
+  has 366 days (2024-03-01 → 2025-03-01); 278 + 69 = 347, so 19 days are in neither set
+  (probably the lag-window edges or the random sampler's day spacing; not checked).
+- Validation days only: there is no held-out test set and no comparison with persistence
+  for this model, so it shows "it scales", not "it works better" (Troy's answer 7).
+- Weights and the Adam optimizer state carry from strip to strip through
+  `pace_global_region.keras`. If the compiled load fails, it falls back to weights only
+  with a fresh optimizer (the code allows it; whether it happened is not known).
+- No early stopping: all 64 fits run.
+- Resumable: after each full pass the pass number is written and `outputs/` is copied to
+  the Hugging Face bucket.
+- Poster wording: "8 passes over the globe, one 45° strip at a time (64 one-strip epochs)",
+  not "64 epochs".
+
 ## Things to check (not resolved)
 
 - **Standardization and tile size come from strip 1 only** (the central Pacific),
