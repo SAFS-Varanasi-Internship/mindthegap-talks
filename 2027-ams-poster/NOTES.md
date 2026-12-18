@@ -360,6 +360,23 @@ Persistence needs checking before the poster states it:
   dataset when scored per pixel. Different datasets, losses or scoring, probably; ask Eli
   which holds before both appear on one poster.
 
+## How to frame persistence (Eli, 2026-12-18)
+
+- In real gap-filling, a missing pixel often has **no previous day**, because clouds tend
+  to stay put. Persistence cannot predict there at all.
+- Beating persistence is good, but it is not the bar: the model already takes previous
+  days as inputs. The bar is **not losing to persistence**. Losing means the model is
+  making prediction *worse* than what it was given (regression toward the mean, or
+  introduced artifacts).
+- So on the poster: persistence is a **floor**, a sanity check, not the target. Where the
+  model falls below it (the coast: it smooths sharp blooms toward the mean, ledger row 6)
+  is a real failure and belongs in "Not solved yet". Where persistence has no value to offer
+  (~16% of held-out pixels in `loss_fix_update.md`, ledger row 8, tentative), the model's
+  fill is the only one available.
+- Consequence for the "Tone" item in the follow-up section above: "matches persistence
+  overall, falls below it on the coast" is the honest headline; "ahead in open water" is a
+  side note.
+
 ## Open questions
 
 Items 3 and 4 are for Eli's talk with Troy on 2026-12-18. Poster visual design is undecided: Eli posted design ideas during AGU (Dec 7–11); location to be confirmed.
