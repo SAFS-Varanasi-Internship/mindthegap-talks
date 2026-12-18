@@ -5,3 +5,4 @@ data/*.nc
 .quarto/
 __pycache__/
 .ipynb_checkpoints/
+data/split_rerun*/**/*.keras

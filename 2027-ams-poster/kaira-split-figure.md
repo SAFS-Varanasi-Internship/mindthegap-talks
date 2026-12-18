@@ -79,3 +79,33 @@ what she found, with a fair baseline, using the exact models from the talk.
 blocked through `"manual"` or explicit `train_dates`/`val_dates`) with equal training sizes and
 several seeds → score 2021–22 as in A. Answers the question with current methods, but it is
 new work: 3 splits × seeds × ≤ 50 epochs needs a GPU (SkyPilot) or a long CPU run.
+
+## Clean re-run (Eli, 2026-12-18): chosen over re-scoring
+
+Eli wants the comparison redone from scratch with the poster's own methods, fitting new
+models on her GPU. Script: `poster/scripts/compute_split_rerun.py` (writes
+`poster/data/split_rerun/`; model files are git-ignored). The figure script comes after
+the results.
+
+What it keeps from Kaira: the question, the data (Copernicus Arabian Sea, 0.25°), the
+2015–16 pool, the three split types, the unseen test years 2021–22.
+
+What it changes, and why:
+
+| Choice | Kaira (Jul 2026) | Re-run | Why |
+|---|---|---|---|
+| Synthetic clouds | real mask from 10 days later (independent of yesterday) | package bank: 40%, σ 6 px, time σ 2 (persist) | same clouds as the rest of the poster; avoids the leak |
+| Loss | MSE on the whole field | hidden pixels only (`fakecloud_mse`) | Troy's current setup; the package's `fit_model` default (`masked_mse`, observed + hidden) is overridden explicitly |
+| Inputs | 9 channels incl. old flags | package channels, log Chl, ±1 lag day, no weather | current pipeline; matches PACE (Chl only) |
+| Train / val size | 510 / 510 / 389 train | 400 train, 100 val for every split | differences come from *which* days, not how many |
+| Seeds | 1 | 3 per split (9 fits) | seed noise was ~5% elsewhere (ledger row 2) |
+| Test clouds | baked per day | one fixed draw shared by all models | every model scored on the same pixels |
+| Persistence | yesterday or the mean, all hidden pixels | only hidden pixels where yesterday exists; U-Net on the same pixels; U-Net separately where yesterday is missing | Eli's rule (persistence is a floor) |
+| Units | standardized log Chl | natural-log Chl | `std_target` off, as in the global model |
+
+Split rules: contiguous = last 100 days validate, the 400 days ending 10 days earlier
+train; blocked = 4 shuffled calendar months hold validation (100 days drawn), training
+drawn from the other months minus ±10 days around them; random days = shuffle, no buffer.
+
+Status: written against `main` @ `4969cfb`, **not yet run** (this hub has no TensorFlow).
+Run `python compute_split_rerun.py --smoke` first, then the full run.
