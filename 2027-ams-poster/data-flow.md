@@ -91,10 +91,15 @@ Details:
 - **Split: 278 training days, 69 validation days (80/20, random), per strip** (Troy).
   The split is chosen once, on strip 1, and its dates are saved in `options.json`
   (`split.train_dates`, `split.val_dates`), so every strip uses the **same days**. The year
-  has 366 days (2024-03-01 → 2025-03-01); 278 + 69 = 347, so 19 days are in neither set
-  (probably the lag-window edges or the random sampler's day spacing; not checked).
-- Validation days only: there is no held-out test set and no comparison with persistence
-  for this model, so it shows "it scales", not "it works better" (Troy's answer 7).
+  has 366 days (2024-03-01 → 2025-03-01); 278 + 69 = 347, so 19 days are in neither set.
+  Troy does not know why (2026-12-18). Guesses, not checked: the lag-window edges (4 days
+  at each end have no full window) or the random sampler's minimum day spacing.
+- No test set was defined, and the model was never compared with persistence, so for now
+  it shows "it scales", not "it works better" (Troy's answer 7). **But a test period
+  exists:** PACE has about two years of data and training used only the first year
+  (2024-03-01 → 2025-03-01). Every day after that was never trained or validated on, so it
+  can serve as a held-out test year (Troy, 2026-12-18). Scoring the model on it, against
+  persistence, is possible but has not been done.
 - Weights and the Adam optimizer state carry from strip to strip through
   `pace_global_region.keras`. If the compiled load fails, it falls back to weights only
   with a fresh optimizer (the code allows it; whether it happened is not known).
