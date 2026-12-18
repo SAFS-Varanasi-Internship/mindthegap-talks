@@ -48,6 +48,13 @@ Answered 2026-12-17: `answers-troy.md`; implications in `NOTES.md`.
 
 ## Kaira
 
+Checked 2026-12-18: **none of her split or training-data work is on GitHub.**
+`SAFS-Varanasi-Internship/kaira-repo-summer2026` is empty (no commits). Her only commits
+anywhere in the org are the multi-target package code merged in mindthegap PR #61
+(Aug 20–21). `Summer-2026` holds only the talk PDF, proposal and abstract; her personal
+account `kai-110` has no related repo; no notebooks in `/home/jovyan/shared-public/mindthegap`.
+So item 1 below also means: please push the notebooks (and results) somewhere we can read.
+
 1. **Train/val/test split comparison** (p. 14: random days vs contiguous vs blocked,
    daily error on unseen years 2021–2022). Where are the notebook and results? Nothing is
    in the repo (her merged PR #61 touched only package code).
