@@ -48,12 +48,50 @@ Answered 2026-12-17: `answers-troy.md`; implications in `NOTES.md`.
 
 ## Kaira
 
-Checked 2026-12-18: **none of her split or training-data work is on GitHub.**
-`SAFS-Varanasi-Internship/kaira-repo-summer2026` is empty (no commits). Her only commits
-anywhere in the org are the multi-target package code merged in mindthegap PR #61
-(Aug 20–21). `Summer-2026` holds only the talk PDF, proposal and abstract; her personal
-account `kai-110` has no related repo; no notebooks in `/home/jovyan/shared-public/mindthegap`.
-So item 1 below also means: please push the notebooks (and results) somewhere we can read.
+Checked 2026-12-18: **none of her split or training-data work is on GitHub**
+(`kaira-repo-summer2026` is empty; her only org commits are the multi-target code in
+mindthegap PR #61). **It is on the hub**, in her home folder
+`/home/jovyan/allusers/kai-2d110/` (Eli pointed there). Read-only findings below; nothing
+there was changed or copied.
+
+**Where:** `backup/2-U_Net-Streaming_Version.ipynb` (Aug 20; the copy in
+`mindthegap/book/` is the same notebook), run files in `mindthegap/book/runs/`
+(`{contiguous,blocked,random_days}.keras`, `*_idx.npz` train/val/test indices,
+`*_hist.pkl`, `results.pkl`; plus three `contiguous_val{end,mid,first}` variants), a
+pre-built standardized cube `mindthegap/book/ds_std_fast.zarr`, and a write-up outline
+`mindthegap/book/untitled.md`. She ran it against an editable install of her own
+`~/mindthegap` checkout (July API: `build_standardized_lazy`, `prev_day_CHL`), which has
+uncommitted edits to `data.py` and `viz.py`.
+
+**Answers to items 1–3 from the notebook:**
+
+- **Dataset and region:** Copernicus/CMEMS ocean-colour Chl, Arabian Sea 31–5°N, 42–80°E,
+  104 × 152, log Chl, standardized; `IO_rechunked.zarr` (shared-public). Predictors include
+  wind, SST and air temperature as well as Chl and prev/next-day Chl. Scored as fake-cloud
+  MAE (hidden pixels only) in **standardized units**, so not comparable with Troy's numbers.
+- **Split comparison** (2 years, 2015–16, 730 days; her methods cell, each scheme scored on
+  its own test days): contiguous U-Net 0.221 vs persistence 0.367; blocked 0.267 vs 0.462;
+  random days 0.205 vs 0.449 (she calls random days "deliberately the leakage ceiling").
+  The 2021–22 "unseen years" curves (talk p. 14) come from cells 44–50; their outputs are
+  cleared, but the saved models and indices make them recomputable on CPU.
+- **Training data** (talk p. 15): the code has since changed. Cell 12 now sweeps
+  1500/2000/2500 days from a 7-year span and ended in an error; cell 18 sweeps 500–3500 days
+  from a 10-year pool and printed only 500 d 0.226, 1000 d 0.216, 1500 d 0.207. **The 1/3/5/7-year
+  figure on p. 15 has no surviving code or output**; only the design can be inferred.
+
+**Problems to raise with Kaira and Eli before any of this goes on the poster:**
+
+1. **Persistence is scored differently from Troy's.** Inputs go through `np.nan_to_num`, so
+   where yesterday is missing, `prev_day_CHL` is 0 (the mean, in standardized units), and
+   persistence is scored on *all* hidden pixels. So her "persistence" is yesterday where it
+   exists and the long-term mean elsewhere. Troy's gap-size run did the opposite (persistence
+   only where yesterday exists). This likely explains "all splits beat persistence" vs Troy's
+   "hard to beat". (Read from the code; not re-run.)
+2. **Her 2021–22 persistence number is unstable.** Cell 48 printed 0.675; cell 51 printed
+   0.367 with her own comment "<-- must NOT be 0.367", and cell 53 recomputed 0.3670 on
+   arrays she confirmed were different. Unresolved in the notebook.
+3. **Pre-loss-change, old pipeline**, single seed, and the split schemes test on different
+   days (only 5 test days are shared by all three; cell 56).
 
 1. **Train/val/test split comparison** (p. 14: random days vs contiguous vs blocked,
    daily error on unseen years 2021–2022). Where are the notebook and results? Nothing is
